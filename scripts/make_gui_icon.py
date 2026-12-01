@@ -1,6 +1,7 @@
 """Draw the GUI window icon: two curved arrows (conversion) around a 2x2 grid of wells, in the logo's colours.
 
-Writes src/biomero_converter/gui/logo.png (256x256) and logo.ico (32x32 + 256x256). Run from anywhere:
+Writes src/biomero_converter/gui/logo.png (256x256) and logo.ico (32x32 + 256x256), and docs/images/icon.png
+(256x256, on a white disc so it stays visible on the docs' coloured header and on dark backgrounds). Run from anywhere:
 
     python scripts/make_gui_icon.py
 """
@@ -15,13 +16,18 @@ GREEN = (74, 161, 73, 255)
 ORANGE = (255, 134, 14, 255)
 WELL_COLORS = [BLUE, GREEN, ORANGE, ORANGE]
 
-GUI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'biomero_converter', 'gui')
+REPO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+GUI_DIR = os.path.join(REPO_DIR, 'src', 'biomero_converter', 'gui')
+DOCS_ICON = os.path.join(REPO_DIR, 'docs', 'images', 'icon.png')
 
 
-def draw_icon(size=1024):
-    """The icon at a large size, to be downsampled (drawing small directly gives jagged edges)."""
+def draw_icon(size=1024, disc=False):
+    """The icon at a large size, to be downsampled (drawing small directly gives jagged edges).
+    disc: on a white disc, for coloured or dark backgrounds."""
     image = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
+    if disc:
+        draw.ellipse((0, 0, size - 1, size - 1), fill=(255, 255, 255, 255))
     center = size / 2
     radius = size * 0.40        # centre line of the arrows
     width = size * 0.085        # arrow line width
@@ -56,6 +62,7 @@ def main():
     large = draw_icon(2048).resize((256, 256), Image.LANCZOS)
     small = draw_icon(1024).resize((32, 32), Image.LANCZOS)
     large.save(os.path.join(GUI_DIR, 'logo.png'))
+    draw_icon(2048, disc=True).resize((256, 256), Image.LANCZOS).save(DOCS_ICON)
     large.save(os.path.join(GUI_DIR, 'logo.ico'), sizes=[(32, 32), (256, 256)], append_images=[small])
 
 
