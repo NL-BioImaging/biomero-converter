@@ -9,4 +9,4 @@ Conversion from various formats to Ome-tiff and Ome-zarr
 - **Python:** `from biomero_converter.converter import convert`; see [Convert](convert.md).
 - **BIOMERO:** as the preprocessing container for imports; see [Container requirements](container.md).
 
-![logo](images/logo.png)
+<img src="images/icon.png" alt="biomero-converter icon" width="128">

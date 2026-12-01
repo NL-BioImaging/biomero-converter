@@ -1,4 +1,4 @@
-# biomero-converter <img src="docs/images/logo.png" alt="biomero-converter logo" width="64" align="right">
+# biomero-converter <img src="docs/images/icon.png" alt="biomero-converter icon" width="64" align="right">
 
 Conversion from various formats to Ome-tiff and Ome-zarr
 
