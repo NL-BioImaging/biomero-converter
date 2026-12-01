@@ -382,3 +382,17 @@ def test_gui_crop_option_for_slides(app, tmp_path, monkeypatch):
     frame.start_conversion()
     wait_until_done(frame)
     assert calls[0] == ('slide.mrxs', {'crop_to_scan': False})
+
+
+def test_gui_window_uses_project_logo(app):
+    # the project logo, not CustomTkinter's default icon (which CTk sets itself unless iconbitmap was called)
+    from biomero_converter.gui import ConverterWindow
+    window = ConverterWindow(app)
+    assert window._iconbitmap_method_called or window.icon_image is not None
+    window.destroy()
+
+
+def test_gui_icon_files_ship_with_package():
+    from biomero_converter.gui.app import ICON_DIR
+    assert os.path.isfile(os.path.join(ICON_DIR, 'logo.ico'))
+    assert os.path.isfile(os.path.join(ICON_DIR, 'logo.png'))
