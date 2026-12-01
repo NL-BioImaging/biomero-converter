@@ -3,7 +3,9 @@ import logging
 import multiprocessing
 import os.path
 import queue
+import sys
 import threading
+import tkinter
 from tkinter import filedialog
 
 import customtkinter
@@ -570,12 +572,26 @@ class ConverterFrame(customtkinter.CTkFrame):
             self.winfo_toplevel().destroy()
 
 
+ICON_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def set_window_icon(window):
+    """Show the project logo as the window icon (instead of CustomTkinter's default)."""
+    if sys.platform == 'win32':
+        # also stops CTk/CTkToplevel replacing the icon with its own default shortly after opening
+        window.iconbitmap(os.path.join(ICON_DIR, 'logo.ico'))
+    else:
+        window.icon_image = tkinter.PhotoImage(master=window, file=os.path.join(ICON_DIR, 'logo.png'))
+        window.iconphoto(False, window.icon_image)    # keep a reference: Tk shows nothing once it is collected
+
+
 class ConverterWindow(customtkinter.CTkToplevel):
     """The converter interface in its own window, as a child of an application window."""
 
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.title(TITLE)
+        set_window_icon(self)
         self.geometry('960x640')
         self.transient(master)
         self.frame = ConverterFrame(self, fg_color='transparent')
@@ -591,6 +607,7 @@ def main():
     customtkinter.set_appearance_mode('system')
     app = customtkinter.CTk()
     app.title(TITLE)
+    set_window_icon(app)
     app.geometry('960x640')
     frame = ConverterFrame(app, fg_color='transparent')
     frame.pack(fill='both', expand=True)
