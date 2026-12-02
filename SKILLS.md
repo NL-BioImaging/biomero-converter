@@ -11,10 +11,12 @@ Distilled from recurring feedback across sessions. Follow these when making chan
 - Before writing a release body, read the current [shared component release-note guide](https://github.com/NL-BioImaging/NL-BIOMERO/blob/master/.agents/skills/omero-biomero-expert/references/component-release-notes.md). Keep the format there rather than copying it into this repository.
 - Release only from `main`, with the next `v0.x.y` tag after the latest release (`gh release list`): a minor
   bump (`v0.6.0` -> `v0.7.0`) for new features or changed defaults, a patch bump for fixes only. Use generated
-  notes as input for the concise release body. Publishing the release builds the Docker image and
-  the docs (`.github/workflows/docker-image.yml`),
+  notes as input for the concise release body. Publishing the release builds the Docker image
+  (`.github/workflows/docker-image.yml`), deploys the docs (`.github/workflows/docs.yml`)
   and publishes the package to PyPI (`.github/workflows/publish.yml`; a manual run publishes to TestPyPI).
-- Only release when converter code changed. Test-only (or docs-only) changes need no release.
+- Only release when converter code changed. Test-only (or docs-only) changes need no release: the docs deploy
+  to GitHub Pages on any push to `main` that changes `docs/`, `mkdocs.yml` or `src/` (or by hand:
+  `gh workflow run docs.yml`).
 - The version is taken from the release tag, not from the code: `src/biomero_converter/version.py` uses the
   `BIOMERO_CONVERTER_VERSION` env var (set in the Docker build from the tag) or `git describe --tags`, else the
   installed package version (setuptools-scm, from the tag).
