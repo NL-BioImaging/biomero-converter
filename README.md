@@ -58,6 +58,10 @@ See the [Desktop GUI documentation](https://nl-bioimaging.github.io/biomero-conv
 Though completely human-designed and created, generative AI coding assistants were used in developing this software, including tests and documentation.
 All changes are directed and approved by a maintainer, and checked by automated tests where applicable.
 
+## Citing
+
+Please cite muvis-align using the following DOI: [![DOI](https://zenodo.org/badge/github/1024805425.svg)](https://doi.org/10.5281/zenodo.24761600)
+
 ## License
 
 [Apache-2.0]
