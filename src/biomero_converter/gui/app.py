@@ -1,6 +1,5 @@
 import json
 import logging
-import multiprocessing
 import os.path
 import queue
 import sys
@@ -16,6 +15,7 @@ except ImportError:
     TkinterDnD = None
 
 from biomero_converter.converter import convert
+from biomero_converter.frozen import freeze_support
 from biomero_converter.helper import LEICA_EXTENSIONS, WHOLE_SLIDE_EXTENSIONS, get_selections
 from biomero_converter.metadata_view import format_metadata, read_metadata
 from biomero_converter.parameters import DEFAULT_OUTPUT_FORMAT, VERSION
@@ -603,7 +603,7 @@ class ConverterWindow(customtkinter.CTkToplevel):
 
 def main():
     """Standalone application: ``biomero-converter-gui``."""
-    multiprocessing.freeze_support()   # worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app
+    freeze_support()   # worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app
     customtkinter.set_appearance_mode('system')
     app = customtkinter.CTk()
     app.title(TITLE)

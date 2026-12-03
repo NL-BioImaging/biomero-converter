@@ -1,14 +1,13 @@
 import sys
 import argparse
-import multiprocessing
-
 from biomero_converter.converter import convert, init_logging
+from biomero_converter.frozen import freeze_support
 from biomero_converter.metadata_view import VIEWS, format_metadata, read_metadata
 from biomero_converter.parameters import DEFAULT_OUTPUT_FORMAT
 
 
 def main():
-    multiprocessing.freeze_support()   # worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app
+    freeze_support()   # worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app
     parser = argparse.ArgumentParser(description='Convert file to ome format')
     parser.add_argument('--inputfile', required=True, help='input file')
     parser.add_argument('--outputfolder', help='output folder (required to convert)')

@@ -1,4 +1,6 @@
 """TiledSource (whole-slide images read by region): background fill and skipped empty chunks, synthetic data."""
+import sys
+
 import numpy as np
 import pytest
 import zarr
@@ -86,6 +88,22 @@ def test_crop_to_scan(tmp_path, monkeypatch):
     target = OmeZarrSource(path)
     target.init_metadata()
     np.testing.assert_array_equal(np.asarray(target.get_data('yxc')), source.tissue)
+
+
+
+class ProcessReadSlideSource(SlideSource):
+    process_reads = True    # in worker processes, unless that would rerun a frozen application
+
+
+def test_frozen_without_freeze_support_reads_in_process(monkeypatch):
+    # a frozen application that did not call freeze_support(): no worker processes, which would rerun it
+    monkeypatch.setattr(sys, 'frozen', True, raising=False)
+    monkeypatch.setattr('biomero_converter.frozen._freeze_support_called', False)
+    source = ProcessReadSlideSource()
+    source.init_metadata()
+    data = source.get_data_as_dask('yxc').compute(scheduler='threads')
+    assert source._pool is None
+    np.testing.assert_array_equal(data, source.tissue)
 
 
 MIRAX_FILE = 'C:/Project/slides/3DHistech/sample4.mrxs'
