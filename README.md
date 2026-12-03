@@ -1,5 +1,7 @@
 # biomero-converter <img src="docs/images/icon.png" alt="biomero-converter icon" width="64" align="right">
 
+> 🚀 **This package is part of <img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="16" style="height:16px; width:auto; vertical-align:middle;"> BIOMERO 2.0** — For complete deployment and FAIR infrastructure setup, start with the [**NL-BIOMERO Documentation**](https://nl-bioimaging.github.io/NL-BIOMERO/) 📖
+
 Conversion from various formats to Ome-tiff and Ome-zarr
 
 This tool can be used as biomero plugin, Docker container, stand-alone command line tool, Python package or desktop application (GUI)
