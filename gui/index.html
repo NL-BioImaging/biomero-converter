@@ -653,6 +653,15 @@ need a drag-and-drop enabled root window, only <code>tkinterdnd2</code> installe
 <p>For applications frozen with PyInstaller, biomero-converter provides a PyInstaller hook (registered automatically)
 that bundles the data files and libraries it needs at runtime; tkinterdnd2 registers its own hook for its tkdnd
 binaries.</p>
+<p>A frozen application should call <code>freeze_support()</code> first in its entry script, before anything else:</p>
+<div class="highlight"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">biomero_converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">freeze_support</span>
+    <span class="n">freeze_support</span><span class="p">()</span>
+    <span class="o">...</span>  <span class="c1"># start the application</span>
+</code></pre></div>
+<p>Whole-slide iSyntax files are read in worker processes, and in a frozen application each worker starts the
+application's executable again: this call makes it do the work instead of starting the application. Without it,
+biomero-converter reads them in the application's own process instead, which is slower.</p>
 <h2 id="acknowledgements">Acknowledgements</h2>
 <p>The desktop GUI started as the biomero-converter module of the
 <a href="https://github.com/BHPD/UMIC_Toolkit">UMIC Toolkit</a> by Peter Duinkerken, a GUI toolkit for UMIC microscopy

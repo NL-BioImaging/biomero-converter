@@ -451,6 +451,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#biomero_converter.__all__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __all__
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biomero_converter.freeze_support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        freeze_support
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#biomero_converter.DbReader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1202,6 +1224,17 @@
     <span class="md-ellipsis">
       
         get_version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biomero_converter.ISyntaxSource.on_libisyntax_thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        on_libisyntax_thread
       
     </span>
   </a>
@@ -5706,6 +5739,45 @@
     <span class="md-ellipsis">
       
         init_logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biomero_converter.frozen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        frozen
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="frozen">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biomero_converter.frozen.freeze_support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        freeze_support
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biomero_converter.frozen.worker_processes_allowed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker_processes_allowed
       
     </span>
   </a>
@@ -8945,6 +9017,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#biomero_converter.__all__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __all__
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biomero_converter.freeze_support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        freeze_support
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#biomero_converter.DbReader" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9696,6 +9790,17 @@
     <span class="md-ellipsis">
       
         get_version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biomero_converter.ISyntaxSource.on_libisyntax_thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        on_libisyntax_thread
       
     </span>
   </a>
@@ -14200,6 +14305,45 @@
     <span class="md-ellipsis">
       
         init_logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biomero_converter.frozen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        frozen
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="frozen">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biomero_converter.frozen.freeze_support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        freeze_support
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biomero_converter.frozen.worker_processes_allowed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker_processes_allowed
       
     </span>
   </a>
@@ -17443,8 +17587,89 @@
 
 
 
+<div class="doc doc-object doc-attribute">
 
 
+
+<h2 id="biomero_converter.__all__" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'freeze_support'</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biomero_converter.freeze_support" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">freeze_support</span><span class="p">()</span></code>
+
+</h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Call this first in the entry script of an application that may be frozen (PyInstaller), before it does
+anything else::</p>
+<pre><code>if __name__ == '__main__':
+    from biomero_converter import freeze_support
+    freeze_support()
+    ...
+</code></pre>
+<p>In a worker process it runs the work and exits; else it enables worker processes (e.g. for iSyntax reads).
+Harmless when not frozen.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/biomero_converter/frozen.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">freeze_support</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call this first in the entry script of an application that may be frozen (PyInstaller), before it does</span>
+<span class="sd">    anything else::</span>
+
+<span class="sd">        if __name__ == '__main__':</span>
+<span class="sd">            from biomero_converter import freeze_support</span>
+<span class="sd">            freeze_support()</span>
+<span class="sd">            ...</span>
+
+<span class="sd">    In a worker process it runs the work and exits; else it enables worker processes (e.g. for iSyntax reads).</span>
+<span class="sd">    Harmless when not frozen.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_freeze_support_called</span>
+    <span class="n">multiprocessing</span><span class="o">.</span><span class="n">freeze_support</span><span class="p">()</span>
+    <span class="n">_freeze_support_called</span> <span class="o">=</span> <span class="kc">True</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
 
 
 <div class="doc doc-object doc-module">
@@ -20527,96 +20752,96 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">13</span>
-<span class="normal">14</span>
-<span class="normal">15</span>
-<span class="normal">16</span>
-<span class="normal">17</span>
-<span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span>
-<span class="normal">59</span>
-<span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span>
-<span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span>
-<span class="normal">88</span>
-<span class="normal">89</span>
-<span class="normal">90</span>
-<span class="normal">91</span>
-<span class="normal">92</span>
-<span class="normal">93</span>
-<span class="normal">94</span>
-<span class="normal">95</span>
-<span class="normal">96</span>
-<span class="normal">97</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ISyntaxSource</span><span class="p">(</span><span class="n">TiledSource</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 37</span>
+<span class="normal"> 38</span>
+<span class="normal"> 39</span>
+<span class="normal"> 40</span>
+<span class="normal"> 41</span>
+<span class="normal"> 42</span>
+<span class="normal"> 43</span>
+<span class="normal"> 44</span>
+<span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ISyntaxSource</span><span class="p">(</span><span class="n">TiledSource</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Loads image and metadata from ISyntax format files.</span>
 <span class="sd">    """</span>
 
-    <span class="c1"># libisyntax reads only on the thread that first opened a file in the process (else: segmentation fault)</span>
+    <span class="c1"># libisyntax reads on one thread only (on_libisyntax_thread): read in worker processes, each with its own</span>
     <span class="n">process_reads</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">init_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -20655,11 +20880,11 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">is_plate</span> <span class="o">=</span> <span class="s1">'screen'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_type</span> <span class="ow">or</span> <span class="s1">'plate'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_type</span> <span class="ow">or</span> <span class="s1">'wells'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_type</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">open_reader</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_dimensions</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="n">width</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_dimensions</span><span class="p">]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">heights</span> <span class="o">=</span> <span class="p">[</span><span class="n">height</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_dimensions</span><span class="p">]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">scales</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="n">downsample</span> <span class="k">for</span> <span class="n">downsample</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_downsamples</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="n">on_libisyntax_thread</span><span class="p">(</span><span class="n">_open_with_properties</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'level_dimensions'</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="n">width</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">heights</span> <span class="o">=</span> <span class="p">[</span><span class="n">height</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scales</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="n">downsample</span> <span class="k">for</span> <span class="n">downsample</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'level_downsamples'</span><span class="p">]]</span>
 
         <span class="c1"># original color channels get converted in pyisyntax package to 8-bit RGBA; convert to RGB</span>
         <span class="n">nbits</span> <span class="o">=</span> <span class="mi">8</span>
@@ -20669,7 +20894,7 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
         <span class="bp">self</span><span class="o">.</span><span class="n">dim_order</span> <span class="o">=</span> <span class="s1">'yxc'</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">is_rgb_channels</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dtype</span> <span class="o">=</span> <span class="n">get_bits_type</span><span class="p">(</span><span class="n">nbits</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">pixel_size</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">mpp_x</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">mpp_y</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pixel_size</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'mpp_x'</span><span class="p">],</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'mpp_y'</span><span class="p">]}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">bits_per_pixel</span> <span class="o">=</span> <span class="n">nbits</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">get_filetitle</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="p">)</span>
@@ -20688,13 +20913,13 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
         <span class="k">return</span> <span class="n">reader</span><span class="o">.</span><span class="n">read_region</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">read_rgba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_rgba_from</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">on_libisyntax_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_rgba_from</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_position_um</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">well_id</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">offset_x</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">offset_y</span><span class="p">}</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'offset_x'</span><span class="p">],</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'offset_y'</span><span class="p">]}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="n">on_libisyntax_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">close</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -20747,10 +20972,10 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">95</span>
-<span class="normal">96</span>
-<span class="normal">97</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="n">on_libisyntax_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">close</span><span class="p">)</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -20772,9 +20997,9 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">92</span>
-<span class="normal">93</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_position_um</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">well_id</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">offset_x</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">offset_y</span><span class="p">}</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">116</span>
+<span class="normal">117</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_position_um</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">well_id</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'offset_x'</span><span class="p">],</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'offset_y'</span><span class="p">]}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -20795,62 +21020,62 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span>
-<span class="normal">59</span>
-<span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">init_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">init_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="c1"># read XML metadata header</span>
     <span class="n">data</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">''</span>
     <span class="n">block_size</span> <span class="o">=</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span>
@@ -20886,11 +21111,11 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
     <span class="bp">self</span><span class="o">.</span><span class="n">is_plate</span> <span class="o">=</span> <span class="s1">'screen'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_type</span> <span class="ow">or</span> <span class="s1">'plate'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_type</span> <span class="ow">or</span> <span class="s1">'wells'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_type</span>
 
-    <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">open_reader</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_dimensions</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="n">width</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_dimensions</span><span class="p">]</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">heights</span> <span class="o">=</span> <span class="p">[</span><span class="n">height</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_dimensions</span><span class="p">]</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">scales</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="n">downsample</span> <span class="k">for</span> <span class="n">downsample</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">level_downsamples</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="n">on_libisyntax_thread</span><span class="p">(</span><span class="n">_open_with_properties</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'level_dimensions'</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="n">width</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">heights</span> <span class="o">=</span> <span class="p">[</span><span class="n">height</span> <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">scales</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="n">downsample</span> <span class="k">for</span> <span class="n">downsample</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'level_downsamples'</span><span class="p">]]</span>
 
     <span class="c1"># original color channels get converted in pyisyntax package to 8-bit RGBA; convert to RGB</span>
     <span class="n">nbits</span> <span class="o">=</span> <span class="mi">8</span>
@@ -20900,7 +21125,7 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
     <span class="bp">self</span><span class="o">.</span><span class="n">dim_order</span> <span class="o">=</span> <span class="s1">'yxc'</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">is_rgb_channels</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">dtype</span> <span class="o">=</span> <span class="n">get_bits_type</span><span class="p">(</span><span class="n">nbits</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">pixel_size</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">mpp_x</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="o">.</span><span class="n">mpp_y</span><span class="p">}</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">pixel_size</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'mpp_x'</span><span class="p">],</span> <span class="s1">'y'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s1">'mpp_y'</span><span class="p">]}</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">bits_per_pixel</span> <span class="o">=</span> <span class="n">nbits</span>
 
     <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">get_filetitle</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="p">)</span>
@@ -20926,8 +21151,8 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">78</span>
-<span class="normal">79</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_screen</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">102</span>
+<span class="normal">103</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_screen</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_plate</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -20953,9 +21178,9 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">open_reader</span><span class="p">(</span><span class="n">uri</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">ISyntax</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">uri</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
@@ -20978,9 +21203,9 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">89</span>
-<span class="normal">90</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_rgba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_rgba_from</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">113</span>
+<span class="normal">114</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_rgba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">on_libisyntax_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_rgba_from</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">isyntax</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -21005,9 +21230,9 @@ SeriesInstanceUID (image_uuid), its files the slices in order of position.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_rgba_from</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">reader</span><span class="o">.</span><span class="n">read_region</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
@@ -21115,6 +21340,37 @@ otherwise the version of the installed package (taken from the tag when it was b
         <span class="k">return</span> <span class="s1">'v'</span> <span class="o">+</span> <span class="n">package_version</span><span class="p">(</span><span class="s1">'biomero-converter'</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
         <span class="k">return</span> <span class="s1">'unknown'</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biomero_converter.ISyntaxSource.on_libisyntax_thread" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">on_libisyntax_thread</span><span class="p">(</span><span class="n">function</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/biomero_converter/ISyntaxSource.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">on_libisyntax_thread</span><span class="p">(</span><span class="n">function</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">_libisyntax_thread</span>
+    <span class="k">with</span> <span class="n">_libisyntax_thread_lock</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">_libisyntax_thread</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_libisyntax_thread</span> <span class="o">=</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">thread_name_prefix</span><span class="o">=</span><span class="s1">'libisyntax'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_libisyntax_thread</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">function</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -42853,7 +43109,9 @@ and calls crop() at the end of init_metadata(): the levels are then cropped to i
 (transparent) area around it.</p>
 <p>A reader that can only read on the thread that opened it sets process_reads = True and implements the static
 methods open_reader() and read_rgba_from(): the (multi-threaded) dask reads then go to worker processes, each
-with its own reader, while dask's threads still resize, compress and write the tiles.</p>
+with its own reader, while dask's threads still resize, compress and write the tiles. In a frozen application
+that did not call biomero_converter.freeze_support(), worker processes would rerun the application: it then
+reads with read_rgba() in this process instead (slower), which such a subclass must make safe on any thread.</p>
 
 
 
@@ -42864,9 +43122,7 @@ with its own reader, while dask's threads still resize, compress and write the t
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 13</span>
-<span class="normal"> 14</span>
-<span class="normal"> 15</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 15</span>
 <span class="normal"> 16</span>
 <span class="normal"> 17</span>
 <span class="normal"> 18</span>
@@ -43022,7 +43278,18 @@ with its own reader, while dask's threads still resize, compress and write the t
 <span class="normal">168</span>
 <span class="normal">169</span>
 <span class="normal">170</span>
-<span class="normal">171</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TiledSource</span><span class="p">(</span><span class="n">ImageSource</span><span class="p">):</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TiledSource</span><span class="p">(</span><span class="n">ImageSource</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Base class for whole-slide (RGBA) sources read by region, in 'yxc' dimension order.</span>
 
@@ -43036,7 +43303,9 @@ with its own reader, while dask's threads still resize, compress and write the t
 
 <span class="sd">    A reader that can only read on the thread that opened it sets process_reads = True and implements the static</span>
 <span class="sd">    methods open_reader() and read_rgba_from(): the (multi-threaded) dask reads then go to worker processes, each</span>
-<span class="sd">    with its own reader, while dask's threads still resize, compress and write the tiles.</span>
+<span class="sd">    with its own reader, while dask's threads still resize, compress and write the tiles. In a frozen application</span>
+<span class="sd">    that did not call biomero_converter.freeze_support(), worker processes would rerun the application: it then</span>
+<span class="sd">    reads with read_rgba() in this process instead (slower), which such a subclass must make safe on any thread.</span>
 <span class="sd">    """</span>
 
     <span class="n">background</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -43044,6 +43313,7 @@ with its own reader, while dask's threads still resize, compress and write the t
     <span class="c1"># estimated memory of a worker process (its reader's tile cache), to limit their number by the available memory</span>
     <span class="n">process_memory</span> <span class="o">=</span> <span class="mf">1e9</span>
     <span class="n">_pool</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_warned_in_process</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">bounds</span> <span class="o">=</span> <span class="kc">None</span>       <span class="c1"># scanned region (x, y, width, height) in level 0 pixels, if known</span>
     <span class="n">offsets</span> <span class="o">=</span> <span class="kc">None</span>      <span class="c1"># per level: (x, y) of the (cropped) image in the level</span>
 
@@ -43130,7 +43400,13 @@ with its own reader, while dask's threads still resize, compress and write the t
         <span class="k">return</span> <span class="p">(</span><span class="n">rgba</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="n">alpha</span> <span class="o">+</span> <span class="n">background</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_data_as_dask</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dim_order</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_reads</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_reads</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">worker_processes_allowed</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warned_in_process</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_warned_in_process</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Reading </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="si">}</span><span class="s1"> in this process (slower): worker processes would restart this '</span>
+                                <span class="s1">'frozen application, as it did not call biomero_converter.freeze_support() first'</span><span class="p">)</span>
+            <span class="n">read_array</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_array</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_reads</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pool</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="c1"># half the CPUs and memory: dask's threads compress and write (shards) meanwhile; more processes read</span>
                 <span class="c1"># no faster</span>
@@ -43369,14 +43645,14 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
 <span class="normal">44</span>
-<span class="normal">45</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">uri</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{},</span> <span class="n">crop_to_scan</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">uri</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{},</span> <span class="n">crop_to_scan</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Args:</span>
 <span class="sd">        crop_to_scan (bool): Crop to the scanned region (bounds), if known (default): no data lost, as the area</span>
@@ -43404,10 +43680,10 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pool</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_pool</span><span class="o">.</span><span class="n">shutdown</span><span class="p">(</span><span class="n">cancel_futures</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_pool</span> <span class="o">=</span> <span class="kc">None</span>
@@ -43433,12 +43709,7 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">52</span>
 <span class="normal">53</span>
 <span class="normal">54</span>
 <span class="normal">55</span>
@@ -43451,7 +43722,12 @@ outside is transparent (background), but written about twice as fast.</p>
 <span class="normal">62</span>
 <span class="normal">63</span>
 <span class="normal">64</span>
-<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">crop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">crop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Crop the levels (widths, heights, shapes) to the scanned region (bounds), with crop_to_scan.</span>
 <span class="sd">    """</span>
@@ -43490,12 +43766,12 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_channels</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Red"</span><span class="p">,</span> <span class="s2">"color"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span>
         <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Green"</span><span class="p">,</span> <span class="s2">"color"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span>
@@ -43523,12 +43799,12 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_crop_position_um</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_crop_position_um</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The position of the (cropped) image in the slide.</span>
 <span class="sd">    """</span>
@@ -43554,12 +43830,7 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">125</span>
 <span class="normal">126</span>
 <span class="normal">127</span>
 <span class="normal">128</span>
@@ -43582,8 +43853,25 @@ outside is transparent (background), but written about twice as fast.</p>
 <span class="normal">145</span>
 <span class="normal">146</span>
 <span class="normal">147</span>
-<span class="normal">148</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_data_as_dask</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dim_order</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_reads</span><span class="p">:</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_data_as_dask</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dim_order</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_reads</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">worker_processes_allowed</span><span class="p">():</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warned_in_process</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_warned_in_process</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Reading </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">uri</span><span class="si">}</span><span class="s1"> in this process (slower): worker processes would restart this '</span>
+                            <span class="s1">'frozen application, as it did not call biomero_converter.freeze_support() first'</span><span class="p">)</span>
+        <span class="n">read_array</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_array</span>
+    <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_reads</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pool</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># half the CPUs and memory: dask's threads compress and write (shards) meanwhile; more processes read</span>
             <span class="c1"># no faster</span>
@@ -43631,10 +43919,10 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_fill_value</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_fill_value</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="c1"># one value for all channels (chunks hold one channel): a grey background, e.g. white</span>
     <span class="n">background</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">background</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">background</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">background</span> <span class="o">==</span> <span class="n">background</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">else</span> <span class="kc">None</span>
@@ -43658,8 +43946,8 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">150</span>
-<span class="normal">151</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_pixel_size_um</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">161</span>
+<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_pixel_size_um</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pixel_size</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -43681,8 +43969,8 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">165</span>
-<span class="normal">166</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_rgb</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">176</span>
+<span class="normal">177</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_rgb</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="kc">True</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -43710,12 +43998,12 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">open_reader</span><span class="p">(</span><span class="n">uri</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Open a reader for a worker process (process_reads).</span>
@@ -43743,11 +44031,11 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">94</span>
-<span class="normal">95</span>
-<span class="normal">96</span>
-<span class="normal">97</span>
-<span class="normal">98</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Read a region of a level as an RGB (y, x, 3) array, with transparent pixels filled with the background.</span>
 <span class="sd">    """</span>
@@ -43774,11 +44062,11 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span>
-<span class="normal">77</span>
-<span class="normal">78</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_rgba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read_rgba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Read a region of a level as an RGBA (y, x, 4) array; x, y, width and height in that level's pixels.</span>
 <span class="sd">    """</span>
@@ -43809,12 +44097,12 @@ outside is transparent (background), but written about twice as fast.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/TiledSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">87</span>
-<span class="normal">88</span>
-<span class="normal">89</span>
-<span class="normal">90</span>
-<span class="normal">91</span>
-<span class="normal">92</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">92</span>
+<span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span>
+<span class="normal">96</span>
+<span class="normal">97</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_rgba_from</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Read a region as RGBA with a reader from open_reader() (process_reads), as read_rgba().</span>
@@ -45707,6 +45995,144 @@ An output that would replace or modify the input is always refused (OutputPathEr
                         <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
 
     <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s1">'ome_zarr'</span><span class="p">)</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>     <span class="c1"># mute verbose ome_zarr logging</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="biomero_converter.frozen" class="doc doc-heading">
+            <code>frozen</code>
+
+
+</h2>
+
+    <div class="doc doc-contents ">
+
+        <p>Worker processes in frozen (PyInstaller) applications.</p>
+<p>A worker process of a frozen application starts the application's executable again. Unless the application's
+entry script first calls <code>multiprocessing.freeze_support()</code>, the worker runs the whole application (e.g. opens
+another window) instead of the work. Only the entry script can do this, so biomero-converter uses worker processes
+in a frozen application only after it called <code>freeze_support()</code> below; otherwise it reads on a single thread.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biomero_converter.frozen.freeze_support" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">freeze_support</span><span class="p">()</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Call this first in the entry script of an application that may be frozen (PyInstaller), before it does
+anything else::</p>
+<pre><code>if __name__ == '__main__':
+    from biomero_converter import freeze_support
+    freeze_support()
+    ...
+</code></pre>
+<p>In a worker process it runs the work and exits; else it enables worker processes (e.g. for iSyntax reads).
+Harmless when not frozen.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/biomero_converter/frozen.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">freeze_support</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call this first in the entry script of an application that may be frozen (PyInstaller), before it does</span>
+<span class="sd">    anything else::</span>
+
+<span class="sd">        if __name__ == '__main__':</span>
+<span class="sd">            from biomero_converter import freeze_support</span>
+<span class="sd">            freeze_support()</span>
+<span class="sd">            ...</span>
+
+<span class="sd">    In a worker process it runs the work and exits; else it enables worker processes (e.g. for iSyntax reads).</span>
+<span class="sd">    Harmless when not frozen.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_freeze_support_called</span>
+    <span class="n">multiprocessing</span><span class="o">.</span><span class="n">freeze_support</span><span class="p">()</span>
+    <span class="n">_freeze_support_called</span> <span class="o">=</span> <span class="kc">True</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biomero_converter.frozen.worker_processes_allowed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">worker_processes_allowed</span><span class="p">()</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Whether worker processes can be started: always when not frozen, else only after freeze_support().</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/biomero_converter/frozen.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">worker_processes_allowed</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Whether worker processes can be started: always when not frozen, else only after freeze_support().</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">sys</span><span class="p">,</span> <span class="s1">'frozen'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_freeze_support_called</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -47848,7 +48274,7 @@ conversion is logged and the others continue.</p>
 <span class="normal">614</span>
 <span class="normal">615</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Standalone application: ``biomero-converter-gui``."""</span>
-    <span class="n">multiprocessing</span><span class="o">.</span><span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
+    <span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
     <span class="n">customtkinter</span><span class="o">.</span><span class="n">set_appearance_mode</span><span class="p">(</span><span class="s1">'system'</span><span class="p">)</span>
     <span class="n">app</span> <span class="o">=</span> <span class="n">customtkinter</span><span class="o">.</span><span class="n">CTk</span><span class="p">()</span>
     <span class="n">app</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">TITLE</span><span class="p">)</span>
@@ -50539,7 +50965,7 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 <span class="normal">614</span>
 <span class="normal">615</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Standalone application: ``biomero-converter-gui``."""</span>
-    <span class="n">multiprocessing</span><span class="o">.</span><span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
+    <span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
     <span class="n">customtkinter</span><span class="o">.</span><span class="n">set_appearance_mode</span><span class="p">(</span><span class="s1">'system'</span><span class="p">)</span>
     <span class="n">app</span> <span class="o">=</span> <span class="n">customtkinter</span><span class="o">.</span><span class="n">CTk</span><span class="p">()</span>
     <span class="n">app</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">TITLE</span><span class="p">)</span>
@@ -51699,7 +52125,8 @@ The legacy names 'omezarr2' and 'omezarr3' (Zarr version) are still accepted.</p
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/main.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">10</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 9</span>
+<span class="normal">10</span>
 <span class="normal">11</span>
 <span class="normal">12</span>
 <span class="normal">13</span>
@@ -51757,9 +52184,8 @@ The legacy names 'omezarr2' and 'omezarr3' (Zarr version) are still accepted.</p
 <span class="normal">65</span>
 <span class="normal">66</span>
 <span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-    <span class="n">multiprocessing</span><span class="o">.</span><span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
+<span class="normal">68</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
     <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s1">'Convert file to ome format'</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--inputfile'</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'input file'</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--outputfolder'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'output folder (required to convert)'</span><span class="p">)</span>
