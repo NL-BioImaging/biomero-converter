@@ -77,6 +77,19 @@ For applications frozen with PyInstaller, biomero-converter provides a PyInstall
 that bundles the data files and libraries it needs at runtime; tkinterdnd2 registers its own hook for its tkdnd
 binaries.
 
+A frozen application should call `freeze_support()` first in its entry script, before anything else:
+
+```python
+if __name__ == '__main__':
+    from biomero_converter import freeze_support
+    freeze_support()
+    ...  # start the application
+```
+
+Whole-slide iSyntax files are read in worker processes, and in a frozen application each worker starts the
+application's executable again: this call makes it do the work instead of starting the application. Without it,
+biomero-converter reads them in the application's own process instead, which is slower.
+
 ## Acknowledgements
 
 The desktop GUI started as the biomero-converter module of the

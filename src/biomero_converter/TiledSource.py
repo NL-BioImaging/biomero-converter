@@ -1,11 +1,13 @@
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
+import logging
 import multiprocessing
 import dask
 import dask.array as da
 import numpy as np
 
 from biomero_converter.ImageSource import ImageSource
+from biomero_converter.frozen import worker_processes_allowed
 from biomero_converter.parameters import TILE_SIZE
 from biomero_converter.util import redimension_data, get_available_memory
 
@@ -24,7 +26,9 @@ class TiledSource(ImageSource):
 
     A reader that can only read on the thread that opened it sets process_reads = True and implements the static
     methods open_reader() and read_rgba_from(): the (multi-threaded) dask reads then go to worker processes, each
-    with its own reader, while dask's threads still resize, compress and write the tiles.
+    with its own reader, while dask's threads still resize, compress and write the tiles. In a frozen application
+    that did not call biomero_converter.freeze_support(), worker processes would rerun the application: it then
+    reads with read_rgba() in this process instead (slower), which such a subclass must make safe on any thread.
     """
 
     background = (0, 0, 0)
@@ -32,6 +36,7 @@ class TiledSource(ImageSource):
     # estimated memory of a worker process (its reader's tile cache), to limit their number by the available memory
     process_memory = 1e9
     _pool = None
+    _warned_in_process = False
     bounds = None       # scanned region (x, y, width, height) in level 0 pixels, if known
     offsets = None      # per level: (x, y) of the (cropped) image in the level
 
@@ -118,7 +123,13 @@ class TiledSource(ImageSource):
         return (rgba[..., :3] * alpha + background * (1 - alpha)).astype(np.uint8)
 
     def get_data_as_dask(self, dim_order, level=0, **kwargs):
-        if self.process_reads:
+        if self.process_reads and not worker_processes_allowed():
+            if not self._warned_in_process:
+                self._warned_in_process = True
+                logging.warning(f'Reading {self.uri} in this process (slower): worker processes would restart this '
+                                'frozen application, as it did not call biomero_converter.freeze_support() first')
+            read_array = self.read_array
+        elif self.process_reads:
             if self._pool is None:
                 # half the CPUs and memory: dask's threads compress and write (shards) meanwhile; more processes read
                 # no faster

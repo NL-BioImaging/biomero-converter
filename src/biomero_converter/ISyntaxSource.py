@@ -1,8 +1,10 @@
 # Uses https://github.com/anibali/pyisyntax
 # which is based on https://github.com/amspath/libisyntax
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from isyntax import ISyntax
+import threading
 from xml.etree import ElementTree
 
 from biomero_converter.TiledSource import TiledSource
@@ -10,12 +12,34 @@ from biomero_converter.parameters import *
 from biomero_converter.util import get_filetitle, xml_content_to_dict, get_bits_type
 
 
+# libisyntax works only on the thread that first opened a file (any file) in the process: on another thread, reading
+# crashes (segmentation fault). So in this process all its calls go to one thread; worker processes read on their own.
+_libisyntax_thread = None
+_libisyntax_thread_lock = threading.Lock()
+
+
+def on_libisyntax_thread(function, *args):
+    global _libisyntax_thread
+    with _libisyntax_thread_lock:
+        if _libisyntax_thread is None:
+            _libisyntax_thread = ThreadPoolExecutor(1, thread_name_prefix='libisyntax')
+    return _libisyntax_thread.submit(function, *args).result()
+
+
+def _open_with_properties(uri):
+    # the reader's properties call libisyntax too: read them here, on the libisyntax thread
+    reader = ISyntax.open(uri)
+    properties = {name: getattr(reader, name) for name in
+                  ('level_dimensions', 'level_downsamples', 'mpp_x', 'mpp_y', 'offset_x', 'offset_y')}
+    return reader, properties
+
+
 class ISyntaxSource(TiledSource):
     """
     Loads image and metadata from ISyntax format files.
     """
 
-    # libisyntax reads only on the thread that first opened a file in the process (else: segmentation fault)
+    # libisyntax reads on one thread only (on_libisyntax_thread): read in worker processes, each with its own
     process_reads = True
 
     def init_metadata(self):
@@ -54,11 +78,11 @@ class ISyntaxSource(TiledSource):
 
         self.is_plate = 'screen' in self.image_type or 'plate' in self.image_type or 'wells' in self.image_type
 
-        self.isyntax = self.open_reader(self.uri)
-        self.dimensions = self.isyntax.level_dimensions
-        self.widths = [width for width, height in self.isyntax.level_dimensions]
-        self.heights = [height for width, height in self.isyntax.level_dimensions]
-        self.scales = [1 / downsample for downsample in self.isyntax.level_downsamples]
+        self.isyntax, self.properties = on_libisyntax_thread(_open_with_properties, self.uri)
+        self.dimensions = self.properties['level_dimensions']
+        self.widths = [width for width, height in self.dimensions]
+        self.heights = [height for width, height in self.dimensions]
+        self.scales = [1 / downsample for downsample in self.properties['level_downsamples']]
 
         # original color channels get converted in pyisyntax package to 8-bit RGBA; convert to RGB
         nbits = 8
@@ -68,7 +92,7 @@ class ISyntaxSource(TiledSource):
         self.dim_order = 'yxc'
         self.is_rgb_channels = True
         self.dtype = get_bits_type(nbits)
-        self.pixel_size = {'x': self.isyntax.mpp_x, 'y': self.isyntax.mpp_y}
+        self.pixel_size = {'x': self.properties['mpp_x'], 'y': self.properties['mpp_y']}
         self.bits_per_pixel = nbits
 
         self.name = get_filetitle(self.uri)
@@ -87,11 +111,11 @@ class ISyntaxSource(TiledSource):
         return reader.read_region(x, y, width, height, level)
 
     def read_rgba(self, x, y, width, height, level=0):
-        return self.read_rgba_from(self.isyntax, x, y, width, height, level)
+        return on_libisyntax_thread(self.read_rgba_from, self.isyntax, x, y, width, height, level)
 
     def get_position_um(self, well_id=None):
-        return {'x': self.isyntax.offset_x, 'y': self.isyntax.offset_y}
+        return {'x': self.properties['offset_x'], 'y': self.properties['offset_y']}
 
     def close(self):
-        self.isyntax.close()
+        on_libisyntax_thread(self.isyntax.close)
         super().close()
