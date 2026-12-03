@@ -82,10 +82,7 @@ conversion thread and call the message handler directly.
 
 ## In progress
 
-Frozen apps (UMIC Toolkit .exe) without `multiprocessing.freeze_support()`: iSyntax worker processes would rerun
-the app. Done on branch `frozen-worker-processes`: `biomero_converter.freeze_support()`; frozen without it, iSyntax
-reads in-process; all main-process libisyntax calls on one thread. Left: PR, release v0.6.5; UMIC PR #5: call it,
-require >=0.6.5.
+(none)
 
 ## TODO
 
