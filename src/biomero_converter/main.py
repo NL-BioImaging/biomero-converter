@@ -24,7 +24,8 @@ def main():
     parser.add_argument('--plateid', help='Incucyte plate ID (optional)')
     parser.add_argument('--image_uuid', help='Leica image UUID (optional, default: all images) '
                                                'or DICOM SeriesInstanceUID (optional, default: the first series)')
-    parser.add_argument('--position', type=int, help='Leica position index, for a tile scan with gaps between its tiles')
+    parser.add_argument('--position', type=int, help='Leica position index, for a tile scan with gaps between its tiles '
+                             '(default: each position as a separate image)')
     parser.add_argument('--crop_to_scan', action=argparse.BooleanOptionalAction, default=True,
                         help='MIRAX: crop to the scanned region, leaving out the unscanned (background) area '
                              '(default; --no-crop_to_scan: the whole slide)')

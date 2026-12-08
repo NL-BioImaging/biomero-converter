@@ -111,27 +111,22 @@ def _convert(input_filename, output_folder, alt_output_folder=None,
                 results.extend(json.loads(result))
             return json.dumps(results)
 
-    # Leica file: if image not specified, process all images
+    # Leica file: each image (if not specified) and each position of a tile scan with gaps (if not specified)
     from biomero_converter.helper import LEICA_EXTENSIONS
-    if (input_ext in LEICA_EXTENSIONS and not kwargs.get('image_uuid')
-            and kwargs.get('image_index') is None):
-        from biomero_converter.LeicaSource import LeicaSource
-
-        image_count = LeicaSource.get_image_count(input_filename)
-        logging.info(f'Processing {image_count} image(s)')
+    if input_ext in LEICA_EXTENSIONS:
+        selections = get_leica_selections(input_filename, kwargs)
+        logging.info(f'Processing {len(selections)} image(s)')
         results = []
-        for image_index in range(image_count):
-            image_kwargs = kwargs.copy()
-            image_kwargs['image_index'] = image_index
+        for index, selection_kwargs in enumerate(selections):
             result = _convert_single(
                 input_filename, output_folder,
                 alt_output_folder=alt_output_folder,
                 output_format=output_format,
                 show_progress=show_progress,
                 verbose=verbose,
-                progress=progress.part(image_index / image_count, (image_index + 1) / image_count),
+                progress=progress.part(index / len(selections), (index + 1) / len(selections)),
                 overwrite=overwrite,
-                **image_kwargs)
+                **selection_kwargs)
             results.extend(json.loads(result))
         return json.dumps(results)
 
@@ -145,6 +140,35 @@ def _convert(input_filename, output_folder, alt_output_folder=None,
         progress=progress,
         overwrite=overwrite,
         **kwargs)
+
+
+def get_leica_selections(input_filename, kwargs):
+    """
+    Get the source kwargs of each output of a Leica file: every image if none is selected (image_uuid /
+    image_index), and every position of a tile scan with gaps between its tiles if no position is given.
+
+    Returns:
+        list: Source kwargs per output, in file order.
+    """
+    from biomero_converter.LeicaSource import LeicaSource
+
+    if kwargs.get('image_uuid') or kwargs.get('image_index') is not None:
+        selections = [kwargs]
+    else:
+        selections = [{**kwargs, 'image_index': index}
+                      for index in range(LeicaSource.get_image_count(input_filename))]
+    if kwargs.get('position') is not None:
+        return selections
+    expanded = []
+    for selection in selections:
+        image_kwargs = {key: value for key, value in selection.items() if key in ('image_uuid', 'image_index')}
+        position_count = LeicaSource.get_position_count(input_filename, **image_kwargs)
+        if position_count:
+            logging.info(f'Leica image {image_kwargs}: tile scan with gaps, converting its {position_count} positions')
+            expanded.extend({**selection, 'position': position} for position in range(position_count))
+        else:
+            expanded.append(selection)
+    return expanded
 
 
 class OutputPathError(ValueError):

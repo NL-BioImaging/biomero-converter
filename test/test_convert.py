@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 
-from biomero_converter.converter import init_logging, _convert
+from biomero_converter.converter import init_logging, _convert, get_leica_selections
 from biomero_converter.helper import LEICA_EXTENSIONS, create_source, get_incucyte_plates
 from biomero_converter.Timer import Timer
 from biomero_converter.util import print_dict, print_hbytes
@@ -97,14 +97,29 @@ class TestConvert:
 
     @staticmethod
     def get_output_source_kwargs(input_filename, source_kwargs, noutputs):
-        # source parameters of each output, as converter.py converts each Leica image / Incucyte plate
+        # source parameters of each output, as converter.py converts each Leica image (and position) / Incucyte plate
         input_ext = os.path.splitext(input_filename)[1].lower()
-        if (input_ext in LEICA_EXTENSIONS and not source_kwargs.get('image_uuid')
-                and source_kwargs.get('image_index') is None):
-            return [{**source_kwargs, 'image_index': index} for index in range(noutputs)]
+        if input_ext in LEICA_EXTENSIONS:
+            return get_leica_selections(input_filename, source_kwargs)
         if input_ext == '.icarch' and source_kwargs.get('plate_id') is None:
             return [{**source_kwargs, 'plate_id': plate_id} for plate_id in get_incucyte_plates(input_filename)]
         return [source_kwargs]
+
+    def test_convert_leica_positions(self, tmp_path):
+        # a tile scan with gaps between its tiles, no position given: each position converted
+        input_filename = 'C:/Project/slides/Leica/lif/TestTileScan16bit.lif'
+        if not os.path.exists(input_filename):
+            pytest.skip(f'test data not available: {input_filename}')
+        results = json.loads(_convert(input_filename, tmp_path, output_format='omezarr05'))
+        assert [result['name'][-5:] for result in results] == ['_pos0', '_pos1', '_pos2']
+        for position, result in enumerate(results):
+            source = create_source(input_filename, position=position)
+            source.init_metadata()
+            target = create_source(result['full_path'])
+            target.init_metadata()
+            self.assert_same_image(source, target)
+            source.close()
+            target.close()
 
     @staticmethod
     def assert_same_image(source, target, wells=None, verbose=False):
