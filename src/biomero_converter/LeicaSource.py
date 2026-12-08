@@ -80,12 +80,20 @@ def key_setting_records(hardware_setting):
     return keyed
 
 
+class SeparatePositionsError(ValueError):
+    """A tile scan with gaps between its tiles holds separate positions: one is selected by position index."""
+    def __init__(self, message, positions):
+        super().__init__(message)
+        self.positions = positions
+
+
 class LeicaSource(ImageSource):
     """
     Loads image and metadata from Leica LIF, LOF or XLEF files.
     A file can contain multiple images; a single image is selected by UUID or index (default: first image).
     Tile scans (mosaic) are stitched using the tile field positions; a tile scan with gaps between its tiles holds
-    separate positions instead, one selected by position index.
+    separate positions instead, one selected by position index (the converter converts each position when none is
+    given).
     """
     def __init__(self, uri, metadata={}, image_uuid=None, image_index=None, position=None, **kwargs):
         """
@@ -142,6 +150,27 @@ class LeicaSource(ImageSource):
         with LifFile(uri) as lif:
             return [(image.path, {'image_uuid': image.uuid} if image.uuid else {'image_index': index})
                     for index, image in enumerate(lif.images)]
+
+    @staticmethod
+    def get_position_count(uri, **image_kwargs):
+        """
+        Get the number of separate positions of a Leica image: a tile scan with gaps between its tiles.
+
+        Args:
+            uri (str): Path to the Leica file.
+            **image_kwargs: Selection of the image (image_uuid or image_index; default: the first image).
+
+        Returns:
+            int: Number of separate positions, or 0 if the image is not a tile scan with gaps between its tiles.
+        """
+        source = LeicaSource(uri, **image_kwargs)
+        try:
+            source.init_metadata()
+        except SeparatePositionsError as error:
+            return len(error.positions)
+        finally:
+            source.close()
+        return 0
 
     def init_metadata(self):
         image = self.image
@@ -349,8 +378,9 @@ class LeicaSource(ImageSource):
         if self.position_index is None:
             listing = '; '.join(f'{index}: ' + ', '.join(f'{dim}={value / 1e3:.3f} mm' for dim, value in position.items())
                                 for index, position in enumerate(positions))
-            raise ValueError(f'Leica image {self.image.name}: tile scan with gaps between its tiles holds '
-                             f'{len(positions)} separate positions, select one by position index ({listing})')
+            raise SeparatePositionsError(f'Leica image {self.image.name}: tile scan with gaps between its tiles holds '
+                                         f'{len(positions)} separate positions, select one by position index '
+                                         f'({listing})', positions)
         if not 0 <= self.position_index < len(positions):
             raise ValueError(f'Leica image {self.image.name}: position {self.position_index} out of range '
                              f'(0-{len(positions) - 1})')

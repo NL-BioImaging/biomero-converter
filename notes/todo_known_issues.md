@@ -14,7 +14,7 @@ Only simulated locally; not yet confirmed on the reporter's `L:` share.
 
 - Tile scans with gaps between their tiles (negative overlap, e.g. `NegOverlapTilescan-2t-3pos`,
   `TestTileScan16bit`) are separate positions, not stitched: one is selected by `position` index (`--position`),
-  else a ValueError lists them. Its stage position is the image position (OME-Zarr translation). ConvertLeica returns
+  else each position is converted as a separate image (`_pos<index>`). Its stage position is the image position (OME-Zarr translation). ConvertLeica returns
   a single-image `.lif` for these instead. `FieldX`/`FieldY` can be a running index (all `FieldY` 0) rather than a grid.
 - Unsupported dimensions (wavelength, rotation, loop, ...) use only their first index.
 - Tile flip/swap (`FlipX`/`FlipY`/`SwapXY`) follows ConvertLeica, but has not been compared against a
