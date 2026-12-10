@@ -184,8 +184,8 @@ def test_ro_crate_provenance(tmp_path):
     create_ro_crate(StubSource({'Make': 'FEI', 'Model': 'Helios', 'SerialNumber': 12}), str(tmp_path))
     graph = read_crate_graph(tmp_path)
 
-    # the source is referenced where it is, not copied
-    source = {'@id': 'file:///C:/data/tile%201.tif'}
+    # the source is deliberately not in the crate: a local id, with where it is relative to the crate
+    source = {'@id': '#tile%201.tif'}
     root = graph['./']
     assert root['name'] == 'tile 1'
     assert root['description'] == 'OME-Zarr image converted by biomero-converter from tile 1.tif'
@@ -194,6 +194,7 @@ def test_ro_crate_provenance(tmp_path):
     assert root['mentions'] == [{'@id': '#acquisition'}, {'@id': '#derivation'}]
     assert graph[source['@id']]['@type'] == 'File'
     assert graph[source['@id']]['name'] == 'tile 1.tif'
+    assert graph[source['@id']]['localPath'] == os.path.relpath('C:/data/tile 1.tif', tmp_path).replace(os.sep, '/')
     capture = graph['#acquisition']
     assert capture['instrument'] == {'@id': '#instrument-fei-helios-12'}
     assert capture['result'] == source

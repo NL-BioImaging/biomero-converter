@@ -46,8 +46,9 @@ dependencies = [
     "python-dateutil",
     "pyyaml",
     "imaging-metadata-converter>=2.1.3",
-    # writes the RO-Crate (create_zarr_ro_crate with sources, acquisition and derivation)
-    "fair-metadata-integration>=0.12.0",
+    # writes the RO-Crate (create_zarr_ro_crate with sources, acquisition and derivation);
+    # 0.13: sources outside the store by a local id and their relative localPath, not a file:// URI
+    "fair-metadata-integration>=0.13.0",
 ]
 
 [project.optional-dependencies]
