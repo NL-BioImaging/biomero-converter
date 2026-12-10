@@ -87,6 +87,8 @@ Plane:
   PositionY: 0
   PixelDwellTimeUnit: ns
   PixelDwellTime: 499.9999999999999
+  PositionXUnit: m
+  PositionYUnit: m
 Instrument:
   Vacuum: 21.03543261569751
   type: Phenom
