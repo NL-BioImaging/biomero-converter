@@ -153,8 +153,10 @@ def test_converted_metadata(tmp_path, input_filename):
 class StubSource:
     uri = 'C:/data/tile 1.tif'
 
-    def __init__(self, metadata):
+    def __init__(self, metadata, uri=None):
         self.metadata = metadata
+        if uri is not None:
+            self.uri = uri
 
     def get_name(self):
         return 'tile 1'
@@ -181,8 +183,12 @@ def read_crate_graph(crate_dir):
 
 
 def test_ro_crate_provenance(tmp_path):
-    create_ro_crate(StubSource({'Make': 'FEI', 'Model': 'Helios', 'SerialNumber': 12}), str(tmp_path))
-    graph = read_crate_graph(tmp_path)
+    # a source path that is absolute on every OS, next to the crate's folder
+    crate_dir = tmp_path / 'tile 1.ome.zarr'
+    crate_dir.mkdir()
+    source_path = str(tmp_path / 'data' / 'tile 1.tif')
+    create_ro_crate(StubSource({'Make': 'FEI', 'Model': 'Helios', 'SerialNumber': 12}, source_path), str(crate_dir))
+    graph = read_crate_graph(crate_dir)
 
     # the source is deliberately not in the crate: a local id, with where it is relative to the crate
     source = {'@id': '#tile%201.tif'}
@@ -194,7 +200,7 @@ def test_ro_crate_provenance(tmp_path):
     assert root['mentions'] == [{'@id': '#acquisition'}, {'@id': '#derivation'}]
     assert graph[source['@id']]['@type'] == 'File'
     assert graph[source['@id']]['name'] == 'tile 1.tif'
-    assert graph[source['@id']]['localPath'] == os.path.relpath('C:/data/tile 1.tif', tmp_path).replace(os.sep, '/')
+    assert graph[source['@id']]['localPath'] == '../data/tile 1.tif'
     capture = graph['#acquisition']
     assert capture['instrument'] == {'@id': '#instrument-fei-helios-12'}
     assert capture['result'] == source
