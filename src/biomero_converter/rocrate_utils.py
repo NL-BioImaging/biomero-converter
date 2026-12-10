@@ -28,7 +28,8 @@ def create_ro_crate(source, dest_path):
     # acquisition metadata on the common imaging metadata model, written to a yaml file in the store
     model_metadata = {key: value for key, value in source.get_model_metadata().items() if key != SOURCE_MAP_KEY}
     metadata_filename = os.path.join(dest_path, ACQUISITION_METADATA_FILENAME)
-    with open(metadata_filename, 'w', encoding='utf-8') as file:
+    # LF on every platform, as ro-crate-py wrote it before
+    with open(metadata_filename, 'w', encoding='utf-8', newline='\n') as file:
         # libyaml's dumper where installed: a Leica tile scan's metadata is tens of thousands of values
         yaml.dump(to_plain_types(model_metadata), file, Dumper=getattr(yaml, 'CSafeDumper', yaml.SafeDumper),
                   sort_keys=False, allow_unicode=True)
