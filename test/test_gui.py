@@ -138,7 +138,8 @@ def test_gui_selection_dropdown(app, tmp_path, monkeypatch):
 
     frame.start_conversion()                    # "All": each part
     wait_until_done(frame)
-    assert calls == [{'image_uuid': 'aaaaaaaa-1'}, {'image_index': 1}]
+    cc_by = 'https://creativecommons.org/licenses/by/4.0/'
+    assert calls == [{'image_uuid': 'aaaaaaaa-1', 'license': cc_by}, {'image_index': 1, 'license': cc_by}]
     assert 'Converting' in log_text(frame) and '(Second [#1])' in log_text(frame)
 
     calls.clear()
@@ -146,7 +147,7 @@ def test_gui_selection_dropdown(app, tmp_path, monkeypatch):
     frame.start_conversion()
     assert row.menu.cget('state') == 'disabled'  # no changes while converting
     wait_until_done(frame)
-    assert calls == [{'image_index': 1}]
+    assert calls == [{'image_index': 1, 'license': cc_by}]
     assert row.menu.cget('state') == 'normal'
 
 
@@ -323,6 +324,34 @@ def test_gui_row_has_metadata_button(app, tmp_path, monkeypatch):
     assert frame.rows[frame.inputs[0]].metadata_button.cget('text') == 'Metadata'
 
 
+def test_gui_row_license(app, tmp_path, monkeypatch):
+    # each input has a license dropdown: what its output's RO-Crate states, CC BY 4.0 unless chosen
+    from biomero_converter.gui import ConverterFrame
+    from biomero_converter.gui import app as gui_app
+    monkeypatch.setattr(gui_app, 'get_selections', lambda path: [])
+    calls = []
+
+    def fake_convert(input_path, output_folder, output_format=None, progress=None, overwrite=True, **source_kwargs):
+        calls.append((os.path.basename(input_path), source_kwargs['license']))
+        return json.dumps([{'name': 'out', 'full_path': os.path.join(output_folder, 'out.ome.zarr')}])
+
+    monkeypatch.setattr(gui_app, 'convert', fake_convert)
+    frame = ConverterFrame(app)
+    frame.add_inputs([str(tmp_path / 'a.tif'), str(tmp_path / 'b.tif')])
+    wait_until_read(frame)
+    first, second = (frame.rows[path] for path in frame.inputs)
+    assert first.license_menu.get() == 'CC BY 4.0'
+    assert 'CC0 1.0' in first.license_menu.cget('values')
+    second.license_menu.set('CC0 1.0')
+    frame.set_output_folder(str(tmp_path / 'output'))
+    frame.start_conversion()
+    assert second.license_menu.cget('state') == 'disabled'     # no changes while converting
+    wait_until_done(frame)
+    assert calls == [('a.tif', 'https://creativecommons.org/licenses/by/4.0/'),
+                     ('b.tif', 'https://creativecommons.org/publicdomain/zero/1.0/')]
+    assert second.license_menu.cget('state') == 'normal'
+
+
 def test_gui_empty_list_hint(app, tmp_path, monkeypatch):
     # shown while there are no inputs: how to add them, and that each gets a Metadata button
     from biomero_converter.gui import ConverterFrame
@@ -375,13 +404,14 @@ def test_gui_crop_option_for_slides(app, tmp_path, monkeypatch):
     frame.set_output_folder(str(tmp_path / 'output'))
     frame.start_conversion()
     wait_until_done(frame)
-    assert calls == [('slide.mrxs', {'crop_to_scan': True}), ('image.tif', {})]
+    cc_by = {'license': 'https://creativecommons.org/licenses/by/4.0/'}
+    assert calls == [('slide.mrxs', {'crop_to_scan': True, **cc_by}), ('image.tif', cc_by)]
 
     calls.clear()
     frame.crop_checkbox.deselect()
     frame.start_conversion()
     wait_until_done(frame)
-    assert calls[0] == ('slide.mrxs', {'crop_to_scan': False})
+    assert calls[0] == ('slide.mrxs', {'crop_to_scan': False, **cc_by})
 
 
 def test_gui_window_uses_project_logo(app):

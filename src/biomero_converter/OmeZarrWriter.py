@@ -64,7 +64,7 @@ class OmeZarrWriter(OmeWriter):
         self.verbose = verbose
         self.dim_order = 'tczyx'
 
-    def write(self, filepath, source, write_xml=True, write_rocrate=True, progress=None, **kwargs):
+    def write(self, filepath, source, write_xml=True, write_rocrate=True, progress=None, license=None, **kwargs):
         """
         Write the provided source data to an OME-Zarr file.
 
@@ -72,6 +72,7 @@ class OmeZarrWriter(OmeWriter):
             filepath (str): Output path for the Zarr file.
             source: source reader supporting required interface.
             progress (Progress, optional): Progress of writing the data.
+            license (str, optional): URL of the license stated in the RO-Crate (default: CC BY 4.0).
             **kwargs: Additional arguments (e.g. wells selection).
 
         Returns:
@@ -92,7 +93,7 @@ class OmeZarrWriter(OmeWriter):
             self._write_ome_xml(filepath, source, **kwargs)
 
         if write_rocrate:
-            self._write_ro_crate(filepath, source, **kwargs)
+            self._write_ro_crate(filepath, source, license=license, **kwargs)
 
         if self.verbose:
             print(f'Total data written: {print_hbytes(total_size)}')
@@ -343,7 +344,7 @@ class OmeZarrWriter(OmeWriter):
         with open(ome_xml_filename, 'wb') as file:
             file.write(xml_metadata.encode())
 
-    def _write_ro_crate(self, filepath, source, wells=None, **kwargs):
+    def _write_ro_crate(self, filepath, source, wells=None, license=None, **kwargs):
         """
         Write RO-Crate metadata to a Zarr file.
 
@@ -351,6 +352,7 @@ class OmeZarrWriter(OmeWriter):
             filepath: output file path.
             source: source reader.
             wells: Optional list of well names.
+            license: URL of the license of the data (default: CC BY 4.0).
             **kwargs:
         """
-        create_ro_crate(source=source, dest_path=filepath)
+        create_ro_crate(source=source, dest_path=filepath, license=license)

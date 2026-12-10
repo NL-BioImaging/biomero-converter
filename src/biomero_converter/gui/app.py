@@ -8,6 +8,7 @@ import tkinter
 from tkinter import filedialog
 
 import customtkinter
+from fair_metadata_integration import COMMON_LICENSES, DEFAULT_LICENSE
 
 try:    # optional: dropping files and folders from the file explorer onto the input list
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -41,6 +42,10 @@ INPUT_FILETYPES = [
     ('TIFF / OME-TIFF', ('*.tif', '*.tiff')),
     ('All files', '*'),
 ]
+
+# license dropdown: the license each output's RO-Crate states, by its short name
+LICENSES = {license['name']: license['url'] for license in COMMON_LICENSES}
+DEFAULT_LICENSE_NAME = DEFAULT_LICENSE['name']
 
 # selection dropdown entries without parts to choose from
 WHOLE_FILE = 'Whole file'
@@ -102,8 +107,8 @@ class _QueueLogHandler(logging.Handler):
 
 
 class _InputRow:
-    """One input in the input list: its path, a dropdown to choose which part of it to convert, and a button to show
-    its metadata."""
+    """One input in the input list: its path, a dropdown to choose which part of it to convert, a button to show
+    its metadata and a dropdown with the license of its output."""
 
     def __init__(self, master, row, path, show_metadata):
         self.path = path
@@ -117,6 +122,11 @@ class _InputRow:
         self.metadata_button = customtkinter.CTkButton(master, text='Metadata', width=80,
                                                        command=lambda: show_metadata(self))
         self.metadata_button.grid(row=row, column=2, sticky='e', pady=2, padx=5)
+        # the license the output's RO-Crate states
+        self.license_menu = customtkinter.CTkOptionMenu(master, values=list(LICENSES), width=130,
+                                                        dynamic_resizing=False)
+        self.license_menu.set(DEFAULT_LICENSE_NAME)
+        self.license_menu.grid(row=row, column=3, sticky='e', pady=2, padx=5)
         self.ready = False
 
     def set_selections(self, selections):
@@ -133,6 +143,12 @@ class _InputRow:
     def set_state(self, state):
         # only inputs with parts to choose from have an enabled dropdown
         self.menu.configure(state=state if self.selections else 'disabled')
+        self.license_menu.configure(state=state)
+
+    @property
+    def license(self):
+        """The URL of the license chosen."""
+        return LICENSES[self.license_menu.get()]
 
     def get_parts(self):
         """The (label, source kwargs) to convert for the current choice."""
@@ -147,6 +163,7 @@ class _InputRow:
         self.label.destroy()
         self.menu.destroy()
         self.metadata_button.destroy()
+        self.license_menu.destroy()
 
 
 class MetadataWindow(customtkinter.CTkToplevel):
@@ -250,8 +267,9 @@ class ConverterFrame(customtkinter.CTkFrame):
         self.empty_hint = customtkinter.CTkLabel(
             self.input_list, text_color='gray', justify='left', anchor='w',
             text='No inputs yet: Add files or Add folder, or drop them here.\n'
-                 'Each input gets a Metadata button, to check what is read from it before converting.')
-        self.empty_hint.grid(row=0, column=0, columnspan=3, sticky='w', pady=10, padx=5)
+                 'Each input gets a Metadata button, to check what is read from it before converting,\n'
+                 'and the license its output is shared under (stated in its RO-Crate).')
+        self.empty_hint.grid(row=0, column=0, columnspan=4, sticky='w', pady=10, padx=5)
         self.input_list.grid_columnconfigure(0, weight=1)
         self.add_files_button = customtkinter.CTkButton(input_frame, text='Add files', command=self.browse_files)
         self.add_files_button.grid(row=1, column=1, sticky='ew', pady=5, padx=5)
@@ -385,6 +403,7 @@ class ConverterFrame(customtkinter.CTkFrame):
                 self._register_drop(row.label)
                 self._register_drop(row.menu)
                 self._register_drop(row.metadata_button)
+                self._register_drop(row.license_menu)
             thread = threading.Thread(target=self._read_contents, args=(path,), daemon=True)
             self.scan_threads.append(thread)
             thread.start()
@@ -453,7 +472,7 @@ class ConverterFrame(customtkinter.CTkFrame):
             return
 
         # one conversion per chosen part ("All": each part; no parts: the whole input)
-        conversions = [(path, label, self._source_options(path, source_kwargs),
+        conversions = [(path, label, {**self._source_options(path, source_kwargs), 'license': row.license},
                         resolve_output_folder(self.output_folder, path))
                        for path, row in self.rows.items()
                        for label, source_kwargs in row.get_parts()]

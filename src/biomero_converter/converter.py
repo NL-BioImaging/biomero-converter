@@ -185,7 +185,7 @@ def check_output_path(input_path, output_path):
 
 def _convert_single(input_filename, output_folder, alt_output_folder=None,
                     output_format=None, show_progress=False,
-                    verbose=False, progress=None, overwrite=True, **kwargs):
+                    verbose=False, progress=None, overwrite=True, license=None, **kwargs):
     """
     Convert a single source to OME format.
 
@@ -200,6 +200,8 @@ def _convert_single(input_filename, output_folder, alt_output_folder=None,
         progress (Progress, optional): Progress of the conversion.
         overwrite (bool): If False, an output that already exists is not written again: it is skipped, and its
             result has 'skipped': True.
+        license (str, optional): URL of the license of the output, stated in its RO-Crate (OME-Zarr only;
+            default: fair-metadata-integration's, CC BY 4.0).
         **kwargs: Source-specific parameters (e.g., plate_id for Incucyte).
 
     Returns:
@@ -239,7 +241,7 @@ def _convert_single(input_filename, output_folder, alt_output_folder=None,
             return json.dumps([{'name': name, 'full_path': output_path, 'skipped': True}])
         if not os.path.exists(output_folder):
             os.makedirs(output_folder)
-        output = writer.write(output_path, source, progress=progress, **kwargs)
+        output = writer.write(output_path, source, progress=progress, license=license, **kwargs)
     finally:
         source.close()
 

@@ -11,7 +11,6 @@ Image:
     BeamUpY: 0
     ElectricMoveX: -0.57
     ElectricMoveY: 0.08
-    ElectricRotate: -135.0
     Focus: 109436.0
     ImagingMode: 0
     Current:
@@ -46,6 +45,7 @@ Image:
     Condenser1: 1456
     Condenser2: 839
   BeamScanSettings:
+    Rotation: -135.0
     Drift: false
     Integration:
     - Unit: Frame
@@ -55,6 +55,7 @@ Image:
       Method: Sum
       Number: 1
     LineInterlacing: 0/1
+    RotationUnit: deg
     FrameTime: 172
     FrameTimeUnit: s
     FieldOfView:
@@ -89,7 +90,7 @@ Plane:
   Rotation: -30.0
   Tilt: 0.0
   PositionX: 18.9417
-  PositionY: 11.1248
+  PositionY: -11.1248
   PositionZ: 55.0
   PixelDwellTimeUnit: µs
   RotationUnit: deg

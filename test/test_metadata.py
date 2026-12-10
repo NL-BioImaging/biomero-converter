@@ -153,8 +153,10 @@ def test_converted_metadata(tmp_path, input_filename):
 class StubSource:
     uri = 'C:/data/tile 1.tif'
 
-    def __init__(self, metadata):
+    def __init__(self, metadata, uri=None):
         self.metadata = metadata
+        if uri is not None:
+            self.uri = uri
 
     def get_name(self):
         return 'tile 1'
@@ -181,34 +183,54 @@ def read_crate_graph(crate_dir):
 
 
 def test_ro_crate_provenance(tmp_path):
-    create_ro_crate(StubSource({'Make': 'FEI', 'Model': 'Helios', 'SerialNumber': 12}), str(tmp_path))
-    graph = read_crate_graph(tmp_path)
+    # a source path that is absolute on every OS, next to the crate's folder
+    crate_dir = tmp_path / 'tile 1.ome.zarr'
+    crate_dir.mkdir()
+    source_path = str(tmp_path / 'data' / 'tile 1.tif')
+    create_ro_crate(StubSource({'Make': 'FEI', 'Model': 'Helios', 'SerialNumber': 12}, source_path), str(crate_dir))
+    graph = read_crate_graph(crate_dir)
 
-    source = {'@id': '#source-tile%201.tif'}
+    # the source is deliberately not in the crate: a local id, with where it is relative to the crate
+    source = {'@id': '#tile%201.tif'}
     root = graph['./']
+    assert root['name'] == 'tile 1'
     assert root['description'] == 'OME-Zarr image converted by biomero-converter from tile 1.tif'
-    assert root['datePublished'] == graph['#conversion-001']['endTime']
+    assert root['datePublished'] == graph['#derivation']['endTime']
     assert root['isBasedOn'] == source
-    assert root['mentions'] == [{'@id': '#data-capture-001'}, {'@id': '#conversion-001'}]
-    assert graph[source['@id']] == {**source, '@type': 'File', 'name': 'tile 1.tif'}
-    capture = graph['#data-capture-001']
+    assert root['mentions'] == [{'@id': '#acquisition'}, {'@id': '#derivation'}]
+    assert graph[source['@id']]['@type'] == 'File'
+    assert graph[source['@id']]['name'] == 'tile 1.tif'
+    assert graph[source['@id']]['localPath'] == '../data/tile 1.tif'
+    capture = graph['#acquisition']
     assert capture['instrument'] == {'@id': '#instrument-fei-helios-12'}
     assert capture['result'] == source
     assert capture['startTime'] == '2026-01-02T03:04:05'
     assert graph['#instrument-fei-helios-12'] == {'@id': '#instrument-fei-helios-12', '@type': 'IndividualProduct',
                                                   'manufacturer': 'FEI', 'name': 'Helios', 'serialNumber': '12'}
-    conversion = graph['#conversion-001']
+    conversion = graph['#derivation']
     assert conversion['instrument'] == {'@id': 'https://github.com/NL-BioImaging/biomero-converter'}
     assert conversion['object'] == source
     assert conversion['result'] == {'@id': './'}
     assert conversion['description'] == 'Image tile 1 converted from tile 1.tif'
+    metadata = graph[ACQUISITION_METADATA_FILENAME]
+    assert metadata['name'] == 'Acquisition metadata'
+    assert metadata['conformsTo']['@id'].endswith('.yaml')
+
+
+def test_ro_crate_license(tmp_path):
+    create_ro_crate(StubSource({}), str(tmp_path))
+    assert read_crate_graph(tmp_path)['./']['license'] == {'@id': 'https://creativecommons.org/licenses/by/4.0/'}
+    create_ro_crate(StubSource({}), str(tmp_path), license='https://creativecommons.org/publicdomain/zero/1.0/')
+    graph = read_crate_graph(tmp_path)
+    assert graph['./']['license'] == {'@id': 'https://creativecommons.org/publicdomain/zero/1.0/'}
+    assert graph['https://creativecommons.org/publicdomain/zero/1.0/']['name'] == 'CC0 1.0'
 
 
 def test_ro_crate_without_instrument_metadata(tmp_path):
     create_ro_crate(StubSource({}), str(tmp_path))
     graph = read_crate_graph(tmp_path)
 
-    assert 'instrument' not in graph['#data-capture-001']
+    assert 'instrument' not in graph['#acquisition']
     assert not [entity for entity in graph.values() if entity.get('@type') == 'IndividualProduct']
 
 
@@ -217,12 +239,12 @@ def test_ro_crate_instrument_only_from_instrument_keys(tmp_path):
     create_ro_crate(StubSource({'StructuredAnnotations': {'Namespace': 'openmicroscopy.org/PyramidResolution'},
                                 'PageName': '000_000_0.tiff', 'MakerNote': 'x'}), str(tmp_path))
     graph = read_crate_graph(tmp_path)
-    assert 'instrument' not in graph['#data-capture-001']
+    assert 'instrument' not in graph['#acquisition']
 
     # but a name under the instrument does
     create_ro_crate(StubSource({'Instrument': {'Name': 'Helios'}}), str(tmp_path))
     graph = read_crate_graph(tmp_path)
-    assert graph['#data-capture-001']['instrument'] == {'@id': '#instrument-helios'}
+    assert graph['#acquisition']['instrument'] == {'@id': '#instrument-helios'}
 
 
 def tiny_tiff(path, header=None):
