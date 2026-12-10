@@ -13,7 +13,7 @@ PACKAGES = (
     'biomero_converter',
     'openslide', 'openslide_bin', 'isyntax', 'imagecodecs', 'pydicom', 'liffile',
     'ome_zarr', 'zarr', 'numcodecs', 'rocrate',
-    'imaging_metadata_converter',
+    'imaging_metadata_converter', 'fair_metadata_integration',
 )
 
 datas, binaries, hiddenimports = [], [], []
