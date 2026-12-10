@@ -210,6 +210,15 @@ def test_ro_crate_provenance(tmp_path):
     assert metadata['conformsTo']['@id'].endswith('.yaml')
 
 
+def test_ro_crate_license(tmp_path):
+    create_ro_crate(StubSource({}), str(tmp_path))
+    assert read_crate_graph(tmp_path)['./']['license'] == {'@id': 'https://creativecommons.org/licenses/by/4.0/'}
+    create_ro_crate(StubSource({}), str(tmp_path), license='https://creativecommons.org/publicdomain/zero/1.0/')
+    graph = read_crate_graph(tmp_path)
+    assert graph['./']['license'] == {'@id': 'https://creativecommons.org/publicdomain/zero/1.0/'}
+    assert graph['https://creativecommons.org/publicdomain/zero/1.0/']['name'] == 'CC0 1.0'
+
+
 def test_ro_crate_without_instrument_metadata(tmp_path):
     create_ro_crate(StubSource({}), str(tmp_path))
     graph = read_crate_graph(tmp_path)
