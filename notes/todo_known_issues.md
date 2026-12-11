@@ -86,8 +86,6 @@ conversion thread and call the message handler directly.
 
 ## TODO
 
-- Require the fair-metadata-integration release that takes the ISA record from a fame.json / seek.json next to the
-  input (after 0.13); until then only a record given in the Metadata window or with `--isa_record` is stated.
 - Report the SMB `PermissionError` case upstream to zarr-python (`set_if_not_exists`).
 - Don't retry deterministic errors in `convert()`.
 - Port `OmeZarrWriter` to ome-zarr-py >= 0.18 (pass `scale`, `axes_units`, `scale_factors`, `omero=`; find a
