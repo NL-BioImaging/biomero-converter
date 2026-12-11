@@ -82,7 +82,30 @@ conversion thread and call the message handler directly.
 
 ## In progress
 
-(none)
+### ImageXpress HCS.ai plates (`ImageXpressSource`, branch `feature/imagexpress-source`)
+
+Goal: convert Molecular Devices ImageXpress HCS.ai (MetaXpress Acquire) acquisitions to OME-Zarr / OME-TIFF plates.
+The layout follows fractal-uzh-converters (`imagexpress_hcs`, BSD-3); its code is not a dependency (private module,
+and it brings ngio / Fractal and a second Zarr stack).
+
+Done (on the branch):
+- `src/biomero_converter/ImageXpressSource.py`: input the acquisition folder or its `.mxprotocol`. Reads one experiment
+  folder: `experiment_z_stack` if present, else `experiment` (planes, or the projections of the Z stacks); or the one
+  given by `experiment` (CLI `--experiment`), incl. `experiment_montage` (stitched fields). `.jdce`: channels, pixel
+  size, Z step, objective, software, date; `image_metadata_*.csv`: one TIFF per well / field / t / c / z, and each
+  field's stage position (`PositionX/YUm`, else `FieldOffsetPoint`).
+- Shares with the ND2 branch: per-field stage positions (`get_field_position_um`), OME-Zarr plates without
+  acquisitions, `BIOMERO_TEST_SLIDES`.
+- Tests: Zenodo 19694932 (`hcs-ai_minimal`): 2 wells x 4 fields x 4 t x 2 c x 4 z, stack + MIP, MIP only, and a
+  montage acquisition round-trip in all four output formats; `experiment_montage` round-trips by hand.
+
+Still to do:
+- Channel colours: the `.jdce` gives none (fractal derives them from the excitation wavelength).
+- Classic ImageXpress / MetaXpress exports (`.HTD` + `*_A01_s1_w1.TIF`) are a different layout, not covered.
+- The rest of the Zenodo set (`hcs-ai_all-datasets.zip`, 611 MB: time-point mixes, single-plane, FOV 576x288) is
+  untested.
+- Merging with the ND2 branch: both add a source to `helper.py` (create_source, get_selections), `README.md` and the
+  docs; expect small conflicts there.
 
 ## TODO
 

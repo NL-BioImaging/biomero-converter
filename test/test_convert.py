@@ -28,7 +28,15 @@ class TestConvert:
     filenames = ['DB/CellsSmall/experiment.db',
                  'tiff/EM04573_01small.ome.tif',
                  'dicom/MRBRAIN.DCM',
-                 'Leica/lif/3dtiny.lif']
+                 'Leica/lif/3dtiny.lif',
+                 # ImageXpress HCS.ai (https://zenodo.org/records/19694932, hcs-ai_minimal): wells, fields, z, t;
+                 # Z stacks with and without projections; a montage acquisition (its single fields by default)
+                 'imagexpress/hcs-ai_minimal/2w4s3t2c4z_binning4x4/test_data_20260302_143452',
+                 'imagexpress/hcs-ai_minimal/1w1s1t2c4z_binning4x4_stack-and-MIP/test_data_20260302_141751/'
+                 'test_data.mxprotocol',
+                 'imagexpress/hcs-ai_minimal/1w1s1t2c4z_binning4x4_MIP-only/test_data_20260302_141908',
+                 'imagexpress/hcs-ai_minimal/1w4s1t1c4z_binning4x4_tiled-L_montage-stitch-zstack/'
+                 'test_data_20260316_145602']
 
     # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
     input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename
@@ -427,3 +435,31 @@ def test_convert_progress_plate(tmp_path, monkeypatch):
     assert len(reports) > 10
     assert all(later >= earlier for earlier, later in zip(reports, reports[1:]))
     assert reports[-1] == 1.0
+
+
+def test_imagexpress_experiment_folder(tmp_path):
+    # an ImageXpress HCS.ai acquisition: its .mxprotocol file or folder; the Z stacks before the projections
+    from biomero_converter.helper import is_imagexpress
+    from biomero_converter.ImageXpressSource import ImageXpressSource
+    (tmp_path / 'test_data.mxprotocol').write_text('{}')
+    (tmp_path / 'experiment').mkdir()
+    assert is_imagexpress(str(tmp_path))
+    assert is_imagexpress(str(tmp_path / 'test_data.mxprotocol'))
+    assert not is_imagexpress(str(tmp_path / 'experiment'))
+    source = ImageXpressSource(str(tmp_path / 'test_data.mxprotocol'))
+    assert source._get_experiment_folder() == str(tmp_path / 'experiment')
+    (tmp_path / 'experiment_z_stack').mkdir()
+    source = ImageXpressSource(str(tmp_path))
+    assert source._get_experiment_folder() == str(tmp_path / 'experiment_z_stack')
+    with pytest.raises(ValueError):
+        ImageXpressSource(str(tmp_path), experiment='experiment_montage')._get_experiment_folder()
+
+
+def test_imagexpress_record_position():
+    # a field's absolute stage position, else its offset in the well
+    from biomero_converter.ImageXpressSource import get_record_position
+    record = {'PositionXUm': '50027.34', 'PositionYUm': '28554.66', 'PositionZUm': '18443.08',
+              'FieldOffsetPointX': '-372.67', 'FieldOffsetPointY': '-745.34'}
+    assert get_record_position(record) == {'x': 50027.34, 'y': 28554.66, 'z': 18443.08}
+    record = {'PositionXUm': '', 'PositionYUm': '', 'FieldOffsetPointX': '-372.67', 'FieldOffsetPointY': '-745.34'}
+    assert get_record_position(record) == {'x': -372.67, 'y': -745.34}

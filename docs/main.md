@@ -37,6 +37,8 @@ Refer to the main script for all available arguments:
 - `--verbose`: Enable verbose logging (flag)
 - `--plateid`: Incucyte plate ID (optional, default: all plates)
 - `--image_uuid`: Leica image UUID (optional, default: all images in the file)
+- `--experiment`: ImageXpress HCS.ai experiment folder: `experiment_z_stack`, `experiment` or `experiment_montage`
+  (optional, default: `experiment_z_stack` if present, else `experiment`)
 - `--position`: Leica position index, for a tile scan with gaps between its tiles (optional, default: each position
   as a separate image, `<name>_pos<index>`, at its own stage position)
 

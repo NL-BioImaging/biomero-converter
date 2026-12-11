@@ -25,7 +25,8 @@ Tk must be available in the Python installation:
 
 ## Use
 
-1. **Add files** or **Add folder** (folder inputs such as OME-Zarr or DICOM folders), or drag files and folders
+1. **Add files** or **Add folder** (folder inputs such as OME-Zarr or DICOM folders, or ImageXpress HCS.ai
+   acquisition folders), or drag files and folders
    from the file explorer onto the input list; several inputs can be queued. (On Windows, drag and drop does not
    work into an application running as administrator.)
 2. Next to each input, choose **what to convert**. When an input is added, its contents are read and listed:

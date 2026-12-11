@@ -68,6 +68,9 @@ def _create_source(filename, **kwargs):
     elif '.tif' in input_ext or input_ext in ('.ome', '.xml'):
         from biomero_converter.TiffSource import TiffSource
         source = TiffSource(filename, **kwargs)
+    elif is_imagexpress(filename):
+        from biomero_converter.ImageXpressSource import ImageXpressSource
+        source = ImageXpressSource(filename, **kwargs)
     elif is_dicom(filename):
         from biomero_converter.DicomSource import DicomSource
         source = DicomSource(filename, **kwargs)
@@ -75,6 +78,14 @@ def _create_source(filename, **kwargs):
         from biomero_converter.GenericSource import GenericSource
         source = GenericSource(filename, **kwargs)
     return source
+
+
+def is_imagexpress(filename):
+    """
+    Check if the input is an ImageXpress HCS.ai acquisition: its .mxprotocol file or the folder holding it.
+    """
+    from biomero_converter.ImageXpressSource import ImageXpressSource
+    return ImageXpressSource.is_imagexpress(filename)
 
 
 def is_dicom(filename):
@@ -141,7 +152,8 @@ def get_selections(filename):
                 for name, kwargs in LeicaSource.get_images(filename)]
     if input_ext == '.icarch':
         return [(f'Plate {plate_id}', {'plate_id': plate_id}) for plate_id in get_incucyte_plates(filename)]
-    if input_ext in ('.db', '.isyntax', '.mrxs') or '.zar' in input_ext or '.tif' in input_ext             or input_ext in ('.ome', '.xml'):
+    if input_ext in ('.db', '.isyntax', '.mrxs', '.mxprotocol') or '.zar' in input_ext or '.tif' in input_ext \
+            or input_ext in ('.ome', '.xml') or is_imagexpress(filename):
         # single image or plate (same order as create_source, so OME-Zarr folders are not searched for DICOM)
         return []
     if is_dicom(filename):
