@@ -40040,7 +40040,7 @@ Supports both single images and high-content screening (HCS) plates.</p>
 <span class="sd">            progress (Progress, optional): Progress of writing the data.</span>
 <span class="sd">            license (str, optional): URL of the license stated in the RO-Crate (default: CC BY 4.0).</span>
 <span class="sd">            part_of (str, optional): URL of the ISA record (e.g. a FAME / SEEK assay) the data belongs to, stated in</span>
-<span class="sd">                the RO-Crate (default: from a fame.json or seek.json next to the source, if any).</span>
+<span class="sd">                the RO-Crate. A fame.json or seek.json next to the source is packaged in it either way.</span>
 <span class="sd">            **kwargs: Additional arguments (e.g. wells selection).</span>
 
 <span class="sd">        Returns:</span>
@@ -40653,7 +40653,7 @@ Supports both single images and high-content screening (HCS) plates.</p>
             <td>
               <div class="doc-md-description">
                 <p>URL of the ISA record (e.g. a FAME / SEEK assay) the data belongs to, stated in
-the RO-Crate (default: from a fame.json or seek.json next to the source, if any).</p>
+the RO-Crate. A fame.json or seek.json next to the source is packaged in it either way.</p>
               </div>
             </td>
             <td>
@@ -40751,7 +40751,7 @@ the RO-Crate (default: from a fame.json or seek.json next to the source, if any)
 <span class="sd">        progress (Progress, optional): Progress of writing the data.</span>
 <span class="sd">        license (str, optional): URL of the license stated in the RO-Crate (default: CC BY 4.0).</span>
 <span class="sd">        part_of (str, optional): URL of the ISA record (e.g. a FAME / SEEK assay) the data belongs to, stated in</span>
-<span class="sd">            the RO-Crate (default: from a fame.json or seek.json next to the source, if any).</span>
+<span class="sd">            the RO-Crate. A fame.json or seek.json next to the source is packaged in it either way.</span>
 <span class="sd">        **kwargs: Additional arguments (e.g. wells selection).</span>
 
 <span class="sd">    Returns:</span>
@@ -47348,8 +47348,7 @@ conversion is logged and the others continue.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">322</span>
-<span class="normal">323</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">323</span>
 <span class="normal">324</span>
 <span class="normal">325</span>
 <span class="normal">326</span>
@@ -47719,7 +47718,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">690</span>
 <span class="normal">691</span>
 <span class="normal">692</span>
-<span class="normal">693</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterFrame</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkFrame</span><span class="p">):</span>
+<span class="normal">693</span>
+<span class="normal">694</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterFrame</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkFrame</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The converter interface: inputs (with which part of each to convert), output folder, format, log and</span>
 <span class="sd">    progress.</span>
 
@@ -48643,8 +48643,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">331</span>
-<span class="normal">332</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">332</span>
 <span class="normal">333</span>
 <span class="normal">334</span>
 <span class="normal">335</span>
@@ -48740,7 +48739,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">425</span>
 <span class="normal">426</span>
 <span class="normal">427</span>
-<span class="normal">428</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="normal">428</span>
+<span class="normal">429</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>                      <span class="c1"># input path -&gt; _InputRow</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">messages</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>       <span class="c1"># conversion thread -&gt; GUI thread</span>
@@ -48860,8 +48860,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">488</span>
-<span class="normal">489</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">489</span>
 <span class="normal">490</span>
 <span class="normal">491</span>
 <span class="normal">492</span>
@@ -48876,7 +48875,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">501</span>
 <span class="normal">502</span>
 <span class="normal">503</span>
-<span class="normal">504</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">add_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paths</span><span class="p">):</span>
+<span class="normal">504</span>
+<span class="normal">505</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">add_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paths</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Add inputs; their contents are read in the background to fill their dropdowns."""</span>
     <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -48915,12 +48915,12 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">542</span>
-<span class="normal">543</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">543</span>
 <span class="normal">544</span>
 <span class="normal">545</span>
 <span class="normal">546</span>
-<span class="normal">547</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">apply_settings_to_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
+<span class="normal">547</span>
+<span class="normal">548</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">apply_settings_to_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Give every input the settings of *row* (license, ISA record, metadata file)."""</span>
     <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -48946,9 +48946,9 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">478</span>
-<span class="normal">479</span>
-<span class="normal">480</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_files</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_files</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">add_inputs</span><span class="p">(</span><span class="n">filedialog</span><span class="o">.</span><span class="n">askopenfilenames</span><span class="p">(</span><span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Select input files'</span><span class="p">,</span>
                                                 <span class="n">filetypes</span><span class="o">=</span><span class="n">INPUT_FILETYPES</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
@@ -48971,11 +48971,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">482</span>
-<span class="normal">483</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">483</span>
 <span class="normal">484</span>
 <span class="normal">485</span>
-<span class="normal">486</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">486</span>
+<span class="normal">487</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="c1"># folder-based inputs, e.g. OME-Zarr (.zarr directories) or DICOM folders</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">filedialog</span><span class="o">.</span><span class="n">askdirectory</span><span class="p">(</span><span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Select input folder (OME-Zarr, DICOM, ...)'</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
@@ -49000,10 +49000,10 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">549</span>
-<span class="normal">550</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">550</span>
 <span class="normal">551</span>
-<span class="normal">552</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_output</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">552</span>
+<span class="normal">553</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_output</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">filedialog</span><span class="o">.</span><span class="n">askdirectory</span><span class="p">(</span><span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Select output folder'</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">set_output_folder</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -49027,11 +49027,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">530</span>
-<span class="normal">531</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">531</span>
 <span class="normal">532</span>
 <span class="normal">533</span>
-<span class="normal">534</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clear_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">534</span>
+<span class="normal">535</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clear_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="n">row</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
@@ -49058,14 +49058,14 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">686</span>
-<span class="normal">687</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">687</span>
 <span class="normal">688</span>
 <span class="normal">689</span>
 <span class="normal">690</span>
 <span class="normal">691</span>
 <span class="normal">692</span>
-<span class="normal">693</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">693</span>
+<span class="normal">694</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Close the window holding this frame; while converting, close after the current conversion."""</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">busy</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">close_when_done</span> <span class="o">=</span> <span class="kc">True</span>
@@ -49093,11 +49093,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">558</span>
-<span class="normal">559</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">559</span>
 <span class="normal">560</span>
 <span class="normal">561</span>
-<span class="normal">562</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="normal">562</span>
+<span class="normal">563</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log_box</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s1">'normal'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log_box</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="s1">'end'</span><span class="p">,</span> <span class="n">text</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log_box</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="s1">'end'</span><span class="p">)</span>
@@ -49122,10 +49122,10 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">599</span>
-<span class="normal">600</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">600</span>
 <span class="normal">601</span>
-<span class="normal">602</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">request_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">602</span>
+<span class="normal">603</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">request_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">stop_requested</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">stop_button</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s1">'disabled'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="s1">'Stop requested: finishing the current conversion, then stopping.'</span><span class="p">)</span>
@@ -49149,9 +49149,9 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">554</span>
-<span class="normal">555</span>
-<span class="normal">556</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_output_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">555</span>
+<span class="normal">556</span>
+<span class="normal">557</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_output_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">output_entry</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s1">'end'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">output_entry</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
@@ -49176,11 +49176,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">536</span>
-<span class="normal">537</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">537</span>
 <span class="normal">538</span>
 <span class="normal">539</span>
-<span class="normal">540</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">show_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
+<span class="normal">540</span>
+<span class="normal">541</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">show_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Open a window with the metadata of an input: of the part chosen, the first one for "All"."""</span>
     <span class="n">label</span><span class="p">,</span> <span class="n">source_kwargs</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">get_parts</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">MetadataWindow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_source_options</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">source_kwargs</span><span class="p">),</span> <span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span>
@@ -49205,8 +49205,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">566</span>
-<span class="normal">567</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">567</span>
 <span class="normal">568</span>
 <span class="normal">569</span>
 <span class="normal">570</span>
@@ -49230,7 +49229,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">588</span>
 <span class="normal">589</span>
 <span class="normal">590</span>
-<span class="normal">591</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">start_conversion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">591</span>
+<span class="normal">592</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">start_conversion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">busy</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">:</span>
@@ -49298,8 +49298,7 @@ conversion is logged and the others continue.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">709</span>
-<span class="normal">710</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">710</span>
 <span class="normal">711</span>
 <span class="normal">712</span>
 <span class="normal">713</span>
@@ -49311,7 +49310,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">719</span>
 <span class="normal">720</span>
 <span class="normal">721</span>
-<span class="normal">722</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterWindow</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkToplevel</span><span class="p">):</span>
+<span class="normal">722</span>
+<span class="normal">723</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterWindow</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkToplevel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The converter interface in its own window, as a child of an application window."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
@@ -49375,8 +49375,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">712</span>
-<span class="normal">713</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">713</span>
 <span class="normal">714</span>
 <span class="normal">715</span>
 <span class="normal">716</span>
@@ -49385,7 +49384,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">719</span>
 <span class="normal">720</span>
 <span class="normal">721</span>
-<span class="normal">722</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="normal">722</span>
+<span class="normal">723</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">TITLE</span><span class="p">)</span>
     <span class="n">set_window_icon</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -49427,8 +49427,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">725</span>
-<span class="normal">726</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">726</span>
 <span class="normal">727</span>
 <span class="normal">728</span>
 <span class="normal">729</span>
@@ -49438,7 +49437,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">733</span>
 <span class="normal">734</span>
 <span class="normal">735</span>
-<span class="normal">736</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="normal">736</span>
+<span class="normal">737</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Standalone application: ``biomero-converter-gui``."""</span>
     <span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
     <span class="n">customtkinter</span><span class="o">.</span><span class="n">set_appearance_mode</span><span class="p">(</span><span class="s1">'system'</span><span class="p">)</span>
@@ -49820,8 +49820,7 @@ conversion is logged and the others continue.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">322</span>
-<span class="normal">323</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">323</span>
 <span class="normal">324</span>
 <span class="normal">325</span>
 <span class="normal">326</span>
@@ -50191,7 +50190,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">690</span>
 <span class="normal">691</span>
 <span class="normal">692</span>
-<span class="normal">693</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterFrame</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkFrame</span><span class="p">):</span>
+<span class="normal">693</span>
+<span class="normal">694</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterFrame</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkFrame</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The converter interface: inputs (with which part of each to convert), output folder, format, log and</span>
 <span class="sd">    progress.</span>
 
@@ -51115,8 +51115,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">331</span>
-<span class="normal">332</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">332</span>
 <span class="normal">333</span>
 <span class="normal">334</span>
 <span class="normal">335</span>
@@ -51212,7 +51211,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">425</span>
 <span class="normal">426</span>
 <span class="normal">427</span>
-<span class="normal">428</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="normal">428</span>
+<span class="normal">429</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>                      <span class="c1"># input path -&gt; _InputRow</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">messages</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>       <span class="c1"># conversion thread -&gt; GUI thread</span>
@@ -51332,8 +51332,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">488</span>
-<span class="normal">489</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">489</span>
 <span class="normal">490</span>
 <span class="normal">491</span>
 <span class="normal">492</span>
@@ -51348,7 +51347,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">501</span>
 <span class="normal">502</span>
 <span class="normal">503</span>
-<span class="normal">504</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">add_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paths</span><span class="p">):</span>
+<span class="normal">504</span>
+<span class="normal">505</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">add_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paths</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Add inputs; their contents are read in the background to fill their dropdowns."""</span>
     <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -51387,12 +51387,12 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">542</span>
-<span class="normal">543</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">543</span>
 <span class="normal">544</span>
 <span class="normal">545</span>
 <span class="normal">546</span>
-<span class="normal">547</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">apply_settings_to_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
+<span class="normal">547</span>
+<span class="normal">548</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">apply_settings_to_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Give every input the settings of *row* (license, ISA record, metadata file)."""</span>
     <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -51418,9 +51418,9 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">478</span>
-<span class="normal">479</span>
-<span class="normal">480</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_files</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_files</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">add_inputs</span><span class="p">(</span><span class="n">filedialog</span><span class="o">.</span><span class="n">askopenfilenames</span><span class="p">(</span><span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Select input files'</span><span class="p">,</span>
                                                 <span class="n">filetypes</span><span class="o">=</span><span class="n">INPUT_FILETYPES</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
@@ -51443,11 +51443,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">482</span>
-<span class="normal">483</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">483</span>
 <span class="normal">484</span>
 <span class="normal">485</span>
-<span class="normal">486</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">486</span>
+<span class="normal">487</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="c1"># folder-based inputs, e.g. OME-Zarr (.zarr directories) or DICOM folders</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">filedialog</span><span class="o">.</span><span class="n">askdirectory</span><span class="p">(</span><span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Select input folder (OME-Zarr, DICOM, ...)'</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
@@ -51472,10 +51472,10 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">549</span>
-<span class="normal">550</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">550</span>
 <span class="normal">551</span>
-<span class="normal">552</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_output</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">552</span>
+<span class="normal">553</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_output</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">filedialog</span><span class="o">.</span><span class="n">askdirectory</span><span class="p">(</span><span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Select output folder'</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">set_output_folder</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -51499,11 +51499,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">530</span>
-<span class="normal">531</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">531</span>
 <span class="normal">532</span>
 <span class="normal">533</span>
-<span class="normal">534</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clear_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">534</span>
+<span class="normal">535</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clear_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="n">row</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
@@ -51530,14 +51530,14 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">686</span>
-<span class="normal">687</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">687</span>
 <span class="normal">688</span>
 <span class="normal">689</span>
 <span class="normal">690</span>
 <span class="normal">691</span>
 <span class="normal">692</span>
-<span class="normal">693</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">693</span>
+<span class="normal">694</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Close the window holding this frame; while converting, close after the current conversion."""</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">busy</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">close_when_done</span> <span class="o">=</span> <span class="kc">True</span>
@@ -51565,11 +51565,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">558</span>
-<span class="normal">559</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">559</span>
 <span class="normal">560</span>
 <span class="normal">561</span>
-<span class="normal">562</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="normal">562</span>
+<span class="normal">563</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log_box</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s1">'normal'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log_box</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="s1">'end'</span><span class="p">,</span> <span class="n">text</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log_box</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="s1">'end'</span><span class="p">)</span>
@@ -51594,10 +51594,10 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">599</span>
-<span class="normal">600</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">600</span>
 <span class="normal">601</span>
-<span class="normal">602</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">request_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">602</span>
+<span class="normal">603</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">request_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">stop_requested</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">stop_button</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">state</span><span class="o">=</span><span class="s1">'disabled'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="s1">'Stop requested: finishing the current conversion, then stopping.'</span><span class="p">)</span>
@@ -51621,9 +51621,9 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">554</span>
-<span class="normal">555</span>
-<span class="normal">556</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_output_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">555</span>
+<span class="normal">556</span>
+<span class="normal">557</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_output_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">output_entry</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s1">'end'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">output_entry</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
@@ -51648,11 +51648,11 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">536</span>
-<span class="normal">537</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">537</span>
 <span class="normal">538</span>
 <span class="normal">539</span>
-<span class="normal">540</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">show_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
+<span class="normal">540</span>
+<span class="normal">541</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">show_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Open a window with the metadata of an input: of the part chosen, the first one for "All"."""</span>
     <span class="n">label</span><span class="p">,</span> <span class="n">source_kwargs</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">get_parts</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">MetadataWindow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_source_options</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">source_kwargs</span><span class="p">),</span> <span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span>
@@ -51677,8 +51677,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">566</span>
-<span class="normal">567</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">567</span>
 <span class="normal">568</span>
 <span class="normal">569</span>
 <span class="normal">570</span>
@@ -51702,7 +51701,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">588</span>
 <span class="normal">589</span>
 <span class="normal">590</span>
-<span class="normal">591</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">start_conversion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">591</span>
+<span class="normal">592</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">start_conversion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">busy</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">:</span>
@@ -51770,8 +51770,7 @@ conversion is logged and the others continue.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">709</span>
-<span class="normal">710</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">710</span>
 <span class="normal">711</span>
 <span class="normal">712</span>
 <span class="normal">713</span>
@@ -51783,7 +51782,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">719</span>
 <span class="normal">720</span>
 <span class="normal">721</span>
-<span class="normal">722</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterWindow</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkToplevel</span><span class="p">):</span>
+<span class="normal">722</span>
+<span class="normal">723</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ConverterWindow</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkToplevel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The converter interface in its own window, as a child of an application window."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
@@ -51847,8 +51847,7 @@ conversion is logged and the others continue.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">712</span>
-<span class="normal">713</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">713</span>
 <span class="normal">714</span>
 <span class="normal">715</span>
 <span class="normal">716</span>
@@ -51857,7 +51856,8 @@ conversion is logged and the others continue.</p>
 <span class="normal">719</span>
 <span class="normal">720</span>
 <span class="normal">721</span>
-<span class="normal">722</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="normal">722</span>
+<span class="normal">723</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">master</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">TITLE</span><span class="p">)</span>
     <span class="n">set_window_icon</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -51911,8 +51911,7 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">195</span>
-<span class="normal">196</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">196</span>
 <span class="normal">197</span>
 <span class="normal">198</span>
 <span class="normal">199</span>
@@ -52035,7 +52034,8 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 <span class="normal">316</span>
 <span class="normal">317</span>
 <span class="normal">318</span>
-<span class="normal">319</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MetadataWindow</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkToplevel</span><span class="p">):</span>
+<span class="normal">319</span>
+<span class="normal">320</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MetadataWindow</span><span class="p">(</span><span class="n">customtkinter</span><span class="o">.</span><span class="n">CTkToplevel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The metadata of one input (or one part of it), read in the background: the spatial metadata the conversion</span>
 <span class="sd">    writes, the source (vendor) metadata as read, and the model metadata it maps to, each in a tab."""</span>
 
@@ -52077,7 +52077,7 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
         <span class="n">rows</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'License'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">license_menu</span><span class="p">,</span> <span class="s1">'The license the output is shared under, stated in its RO-Crate.'</span><span class="p">),</span>
                 <span class="p">(</span><span class="s1">'ISA record'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">record_entry</span><span class="p">,</span>
                  <span class="s1">'The URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in its '</span>
-                 <span class="s1">'RO-Crate. Empty: the record named by a fame.json or seek.json next to the input, if any.'</span><span class="p">),</span>
+                 <span class="s1">'RO-Crate. A fame.json or seek.json next to the input is packaged in the RO-Crate either way.'</span><span class="p">),</span>
                 <span class="p">(</span><span class="s1">'Acquisition metadata file'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata_file_entry</span><span class="p">,</span>
                  <span class="s1">'A separate file of acquisition metadata (e.g. XML exported by the microscope software), used '</span>
                  <span class="s1">'as well as the input</span><span class="se">\'</span><span class="s1">s own: where both give a value (also the pixel size), the file</span><span class="se">\'</span><span class="s1">s.'</span><span class="p">)]</span>
@@ -52331,8 +52331,7 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">201</span>
-<span class="normal">202</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">202</span>
 <span class="normal">203</span>
 <span class="normal">204</span>
 <span class="normal">205</span>
@@ -52351,7 +52350,8 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 <span class="normal">218</span>
 <span class="normal">219</span>
 <span class="normal">220</span>
-<span class="normal">221</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">part_label</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">source_kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">row</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">apply_to_all</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="normal">221</span>
+<span class="normal">222</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">part_label</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">source_kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">row</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">apply_to_all</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">master</span><span class="p">)</span>
     <span class="n">name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">path</span><span class="p">))</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s1">' (</span><span class="si">{</span><span class="n">part_label</span><span class="si">}</span><span class="s1">)'</span> <span class="k">if</span> <span class="n">part_label</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Metadata: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -52392,11 +52392,11 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">271</span>
-<span class="normal">272</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">272</span>
 <span class="normal">273</span>
 <span class="normal">274</span>
-<span class="normal">275</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_metadata_file</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">275</span>
+<span class="normal">276</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">browse_metadata_file</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">filedialog</span><span class="o">.</span><span class="n">askopenfilename</span><span class="p">(</span><span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Select an acquisition metadata file'</span><span class="p">,</span>
                                       <span class="n">filetypes</span><span class="o">=</span><span class="p">[(</span><span class="s1">'Metadata'</span><span class="p">,</span> <span class="s1">'*.xml *.json *.yaml *.yml'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'All files'</span><span class="p">,</span> <span class="s1">'*'</span><span class="p">)])</span>
     <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
@@ -52423,11 +52423,11 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">315</span>
-<span class="normal">316</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">316</span>
 <span class="normal">317</span>
 <span class="normal">318</span>
-<span class="normal">319</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">319</span>
+<span class="normal">320</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Copy the metadata of the tab shown."""</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">tabs</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">boxes</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">clipboard_clear</span><span class="p">()</span>
@@ -52454,11 +52454,11 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">260</span>
-<span class="normal">261</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">261</span>
 <span class="normal">262</span>
 <span class="normal">263</span>
-<span class="normal">264</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">entry_changed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+<span class="normal">264</span>
+<span class="normal">265</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">entry_changed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""An entry was left: keep its value, and read the metadata again with another metadata file."""</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">row</span><span class="o">.</span><span class="n">set_setting</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>
     <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s1">'metadata_file'</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'metadata_file'</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">row</span><span class="o">.</span><span class="n">metadata_file</span><span class="p">:</span>
@@ -52485,8 +52485,7 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">277</span>
-<span class="normal">278</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
 <span class="normal">279</span>
 <span class="normal">280</span>
 <span class="normal">281</span>
@@ -52495,7 +52494,8 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 <span class="normal">284</span>
 <span class="normal">285</span>
 <span class="normal">286</span>
-<span class="normal">287</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">287</span>
+<span class="normal">288</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Read the metadata in the background (again), with the row's metadata file, if any."""</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">row</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">source_kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'metadata_file'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -52526,10 +52526,10 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">266</span>
-<span class="normal">267</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">267</span>
 <span class="normal">268</span>
-<span class="normal">269</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_metadata_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="normal">269</span>
+<span class="normal">270</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_metadata_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">metadata_file_entry</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s1">'end'</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">metadata_file_entry</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">entry_changed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">metadata_file_entry</span><span class="p">,</span> <span class="s1">'metadata_file'</span><span class="p">)</span>
@@ -52553,8 +52553,8 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">312</span>
-<span class="normal">313</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tab</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">313</span>
+<span class="normal">314</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tab</span><span class="p">):</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">boxes</span><span class="p">[</span><span class="n">tab</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'0.0'</span><span class="p">,</span> <span class="s1">'end'</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -52587,8 +52587,7 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">725</span>
-<span class="normal">726</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">726</span>
 <span class="normal">727</span>
 <span class="normal">728</span>
 <span class="normal">729</span>
@@ -52598,7 +52597,8 @@ writes, the source (vendor) metadata as read, and the model metadata it maps to,
 <span class="normal">733</span>
 <span class="normal">734</span>
 <span class="normal">735</span>
-<span class="normal">736</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="normal">736</span>
+<span class="normal">737</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Standalone application: ``biomero-converter-gui``."""</span>
     <span class="n">freeze_support</span><span class="p">()</span>   <span class="c1"># worker processes (e.g. iSyntax reads) in a frozen (PyInstaller) app</span>
     <span class="n">customtkinter</span><span class="o">.</span><span class="n">set_appearance_mode</span><span class="p">(</span><span class="s1">'system'</span><span class="p">)</span>
@@ -52633,13 +52633,13 @@ input (also for folder inputs, so output is not written inside e.g. an OME-Zarr 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">75</span>
-<span class="normal">76</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">76</span>
 <span class="normal">77</span>
 <span class="normal">78</span>
 <span class="normal">79</span>
 <span class="normal">80</span>
-<span class="normal">81</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resolve_output_folder</span><span class="p">(</span><span class="n">output_folder</span><span class="p">,</span> <span class="n">input_path</span><span class="p">):</span>
+<span class="normal">81</span>
+<span class="normal">82</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resolve_output_folder</span><span class="p">(</span><span class="n">output_folder</span><span class="p">,</span> <span class="n">input_path</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The output folder for an input: an absolute folder as is; a relative path from the folder that contains the</span>
 <span class="sd">    input (also for folder inputs, so output is not written inside e.g. an OME-Zarr or DICOM folder)."""</span>
     <span class="n">output_folder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">output_folder</span><span class="p">)</span>
@@ -52668,14 +52668,14 @@ input (also for folder inputs, so output is not written inside e.g. an OME-Zarr 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/gui/app.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">699</span>
-<span class="normal">700</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">700</span>
 <span class="normal">701</span>
 <span class="normal">702</span>
 <span class="normal">703</span>
 <span class="normal">704</span>
 <span class="normal">705</span>
-<span class="normal">706</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_window_icon</span><span class="p">(</span><span class="n">window</span><span class="p">):</span>
+<span class="normal">706</span>
+<span class="normal">707</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_window_icon</span><span class="p">(</span><span class="n">window</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Show the project logo as the window icon (instead of CustomTkinter's default)."""</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s1">'win32'</span><span class="p">:</span>
         <span class="c1"># also stops CTk/CTkToplevel replacing the icon with its own default shortly after opening</span>
@@ -53769,8 +53769,8 @@ The legacy names 'omezarr2' and 'omezarr3' (Zarr version) are still accepted.</p
                         <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s1">'output format: omezarr04, omezarr05, omezarr06 or ometiff (default: </span><span class="si">{</span><span class="n">DEFAULT_OUTPUT_FORMAT</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--isa_record'</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s1">'URL'</span><span class="p">,</span>
                         <span class="n">help</span><span class="o">=</span><span class="s1">'URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in '</span>
-                             <span class="s1">'its RO-Crate (OME-Zarr only; default: the record named by a fame.json or seek.json '</span>
-                             <span class="s1">'next to the input, if any)'</span><span class="p">)</span>
+                             <span class="s1">'its RO-Crate (OME-Zarr only). A fame.json or seek.json next to the input is packaged '</span>
+                             <span class="s1">'in the RO-Crate as it is, either way'</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--metadata_file'</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s1">'PATH'</span><span class="p">,</span>
                         <span class="n">help</span><span class="o">=</span><span class="s1">'a separate file of acquisition metadata (e.g. XML exported by the microscope '</span>
                              <span class="s1">'software, or JSON / YAML), used as well as the input</span><span class="se">\'</span><span class="s1">s own: where both give a value, '</span>
@@ -59849,8 +59849,8 @@ acquisition start and end time; one mapping per time.</p>
 
         <p>Write the RO-Crate of the OME-Zarr store <em>dest_path</em>, converted from <em>source</em>, into the store; return it.
 <em>license</em> is the URL of the data's license (default: fair-metadata-integration's, CC BY 4.0). <em>part_of</em> is the
-URL of the ISA record (e.g. an assay in FAME / SEEK) the data belongs to; without it, fair-metadata-integration
-takes it from a fame.json or seek.json next to the source, if there is one.</p>
+URL of the ISA record (e.g. an assay in FAME / SEEK) the data belongs to, stated as such. A fame.json or seek.json
+next to the source is packaged in the RO-Crate as it is, by fair-metadata-integration, either way.</p>
 
 
             <details class="mkdocstrings-source">
@@ -59902,8 +59902,8 @@ takes it from a fame.json or seek.json next to the source, if there is one.</p>
 <span class="normal">66</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create_ro_crate</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">dest_path</span><span class="p">,</span> <span class="n">license</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">part_of</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Write the RO-Crate of the OME-Zarr store *dest_path*, converted from *source*, into the store; return it.</span>
 <span class="sd">    *license* is the URL of the data's license (default: fair-metadata-integration's, CC BY 4.0). *part_of* is the</span>
-<span class="sd">    URL of the ISA record (e.g. an assay in FAME / SEEK) the data belongs to; without it, fair-metadata-integration</span>
-<span class="sd">    takes it from a fame.json or seek.json next to the source, if there is one."""</span>
+<span class="sd">    URL of the ISA record (e.g. an assay in FAME / SEEK) the data belongs to, stated as such. A fame.json or seek.json</span>
+<span class="sd">    next to the source is packaged in the RO-Crate as it is, by fair-metadata-integration, either way."""</span>
     <span class="n">source_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">uri</span><span class="p">))</span>
     <span class="c1"># the crate is published as the conversion ends</span>
     <span class="n">conversion_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span>
