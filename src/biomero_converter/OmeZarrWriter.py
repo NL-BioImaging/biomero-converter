@@ -75,7 +75,7 @@ class OmeZarrWriter(OmeWriter):
             progress (Progress, optional): Progress of writing the data.
             license (str, optional): URL of the license stated in the RO-Crate (default: CC BY 4.0).
             part_of (str, optional): URL of the ISA record (e.g. a FAME / SEEK assay) the data belongs to, stated in
-                the RO-Crate (default: from a fame.json or seek.json next to the source, if any).
+                the RO-Crate. A fame.json or seek.json next to the source is packaged in it either way.
             **kwargs: Additional arguments (e.g. wells selection).
 
         Returns:

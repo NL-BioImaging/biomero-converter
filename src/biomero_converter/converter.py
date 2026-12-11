@@ -204,8 +204,8 @@ def _convert_single(input_filename, output_folder, alt_output_folder=None,
         license (str, optional): URL of the license of the output, stated in its RO-Crate (OME-Zarr only;
             default: fair-metadata-integration's, CC BY 4.0).
         part_of (str, optional): URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated
-            in its RO-Crate (OME-Zarr only; default: the record named by a fame.json or seek.json next to the input,
-            if any).
+            in its RO-Crate (OME-Zarr only). A fame.json or seek.json next to the input is packaged in the RO-Crate
+            as it is, either way.
         metadata_file (str, optional): A separate file of acquisition metadata (e.g. XML exported by the
             microscope software), used as well as the input's own: where both give a value, the file's.
         **kwargs: Source-specific parameters (e.g., plate_id for Incucyte).
