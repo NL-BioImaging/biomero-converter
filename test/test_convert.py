@@ -30,7 +30,9 @@ class TestConvert:
                  'dicom/MRBRAIN.DCM',
                  'Leica/lif/3dtiny.lif']
 
-    input_filenames = ['C:/Project/slides/' + filename for filename in filenames]
+    # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
+    input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename
+                       for filename in filenames]
 
     output_formats = ['omezarr06', 'omezarr05', 'omezarr04', 'ometiff']
 
