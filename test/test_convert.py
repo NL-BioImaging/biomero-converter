@@ -37,7 +37,9 @@ class TestConvert:
                  'nd2/WellPlate_Jobs_3w6p2c0z0t_overlap',
                  'nd2/WellPlate_Jobs_3w2p2c0z0t_splitP',
                  'nd2/WellPlate_Jobs_3w2p2c0z0t/WellPlate_Jobs_3w2p2c0z0t/20250506_123408_112/'
-                 'WellB02_ChannelSD DAPI- EM,SD GFP - EM_Seq0000.nd2']
+                 'WellB02_ChannelSD DAPI- EM,SD GFP - EM_Seq0000.nd2',
+                 # a whole plate in one file (24 wells, points named A10_0000, ...; not public)
+                 'nd2/Seq0000.nd2']
 
     # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
     input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename

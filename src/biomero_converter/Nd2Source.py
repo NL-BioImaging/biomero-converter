@@ -8,6 +8,7 @@ import os.path
 import re
 
 import dask.array as da
+import dateutil.parser
 import nd2
 import numpy as np
 
@@ -171,6 +172,8 @@ class Nd2Source(ImageSource):
             ome_metadata = {}
         if ome_metadata.get('Instrument'):
             self.source_metadata['Instrument'] = ome_metadata['Instrument']
+        else:
+            self.source_metadata['Instrument'] = get_instrument_metadata(nd2file)
         images = ensure_list(ome_metadata.get('Image') or [])
         if images:
             # the first image (position): the others have the same settings
@@ -180,6 +183,8 @@ class Nd2Source(ImageSource):
             if isinstance(image.get('Pixels'), dict):
                 image['Pixels'] = without_keys(image['Pixels'], OME_LAYOUT_KEYS)
             self.source_metadata['Image'] = image
+        if self.acquisition_datetime is None:
+            self.acquisition_datetime = parse_text_date(nd2file.text_info.get('date'))
         self.acquisition_metadata = {key: value for key, value in self.source_metadata.items() if key != 'Image'}
 
     @staticmethod
@@ -192,8 +197,19 @@ class Nd2Source(ImageSource):
             if isinstance(loop, nd2.structures.XYPosLoop):
                 points = loop.parameters.points
         npositions = nd2file.sizes.get('P', 1)
+        # an acquisition stopped early holds fewer frames than its loops give: nd2 reads the others as zeros
+        nrecorded = nd2file.attributes.sequenceCount
+        frame_positions = [loop_index.get('P', 0) for loop_index in nd2file.loop_indices]
         positions = []
         for index in range(npositions):
+            frames = [frame for frame, position in enumerate(frame_positions) if position == index]
+            if frames and min(frames) >= nrecorded:
+                logging.warning(f'{filename}: position {index} was not recorded (the acquisition holds '
+                                f'{nrecorded} of {len(frame_positions)} frames): left out')
+                continue
+            if frames and max(frames) >= nrecorded:
+                logging.warning(f'{filename}: position {index} was partly recorded (the acquisition holds '
+                                f'{nrecorded} of {len(frame_positions)} frames): its missing frames are empty')
             name, stage_position = None, None
             if index < len(points):
                 name = points[index].name
@@ -361,6 +377,33 @@ def _frame_position(nd2file, position_index):
             except (AttributeError, IndexError):
                 return None
     return None
+
+
+def get_instrument_metadata(nd2file):
+    """
+    Get the objective from the native metadata, in the OME layout ome_metadata() gives (where that fails).
+    """
+    channels = nd2file.metadata.channels or []
+    microscope = channels[0].microscope if channels else None
+    if microscope is None:
+        return {}
+    objective = {'Model': microscope.objectiveName, 'LensNA': microscope.objectiveNumericalAperture,
+                 'NominalMagnification': microscope.objectiveMagnification}
+    objective = {key: value for key, value in objective.items() if value is not None}
+    return {'Objective': objective} if objective else {}
+
+
+def parse_text_date(value):
+    """
+    Parse the acquisition date NIS-Elements writes in its text info, in the format of the computer's locale (day
+    first, as 30-1-2026 15:38:41, 06.05.2025 13:24:15 or 17/12/2025 13:47:51), or None.
+    """
+    if not value:
+        return None
+    try:
+        return dateutil.parser.parse(' '.join(value.split()), dayfirst=True)
+    except (ValueError, OverflowError):
+        return None
 
 
 def bgr_to_rgba(color):

@@ -101,8 +101,16 @@ Done (on the branch):
   well's file) in `test_convert.py`, all 4 output formats round-trip; unit tests of the well assignment.
   Test data folder overridable with `BIOMERO_TEST_SLIDES` (on Linux: `~/Documents/tmp/slides`).
 
+- Real whole-plate files (not public; `~/Downloads/nd2` on the Linux laptop): `Seq0000.nd2` (24 wells, in
+  `test_convert.py` as `nd2/Seq0000.nd2`) and `Seq0000(1).nd2` (54 wells x 4 fields) round-trip pixel-identical.
+  Point names with a condition (`A3[H2Ax_KRT19]`, one stitched mosaic per well) give their well.
+- Acquisitions stopped early (the Mosaic files: 1-2 of 36 frames): positions without a recorded frame are left out,
+  partly recorded ones warned about (nd2 reads missing frames as zeros). Where nd2's `ome_metadata()` fails on
+  them, the objective comes from the native metadata and the date from the text info (day first).
+
 Still to do:
-- A real whole-plate-in-one-file ND2 (the main case for OMERO): only covered by unit tests on point names.
+- `test2.nd2` (7.8 GB, 6 wells, complete) not converted yet: slow, run on request.
+- The condition in a point name (`[H2Ax_KRT19]`) is dropped; could become a well annotation.
 - Import a converted plate into OMERO (OME-Zarr HCS through the BIOMERO importer first) and check it shows as a
   Plate with its wells and fields.
 - Two-letter rows (1536-well plates, `AA01`) are not recognised as wells: the writers assume single-letter rows.
