@@ -33,8 +33,9 @@ DEFAULT_FORMAT_LABEL = next(label for label, output_format in OUTPUT_FORMATS.ite
 # file dialog filters: tuples of patterns work on Windows, macOS and Linux
 INPUT_FILETYPES = [
     ('Supported files', ('*.lif', '*.lof', '*.lifext', '*.xlif', '*.xlcf', '*.xlef', '*.icarch', '*.isyntax',
-                         '*.mrxs', '*.db', '*.dcm', '*.dicom', '*.tif', '*.tiff', '*.ome', '*.xml')),
+                         '*.mrxs', '*.db', '*.dcm', '*.dicom', '*.tif', '*.tiff', '*.ome', '*.xml', '*.nd2')),
     ('Leica', ('*.lif', '*.lof', '*.lifext', '*.xlif', '*.xlcf', '*.xlef')),
+    ('Nikon', ('*.nd2',)),
     ('Incucyte archive', ('*.icarch',)),
     ('Whole slide (iSyntax, MIRAX)', ('*.isyntax', '*.mrxs')),
     ('Image database', ('*.db',)),
@@ -480,8 +481,8 @@ class ConverterFrame(customtkinter.CTkFrame):
                                                     filetypes=INPUT_FILETYPES))
 
     def browse_folder(self):
-        # folder-based inputs, e.g. OME-Zarr (.zarr directories) or DICOM folders
-        path = filedialog.askdirectory(parent=self, title='Select input folder (OME-Zarr, DICOM, ...)')
+        # folder-based inputs, e.g. OME-Zarr (.zarr directories), DICOM folders or Nikon JOBS plate folders
+        path = filedialog.askdirectory(parent=self, title='Select input folder (OME-Zarr, DICOM, Nikon plate, ...)')
         if path:
             self.add_inputs([path])
 

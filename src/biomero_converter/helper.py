@@ -68,6 +68,9 @@ def _create_source(filename, **kwargs):
     elif '.tif' in input_ext or input_ext in ('.ome', '.xml'):
         from biomero_converter.TiffSource import TiffSource
         source = TiffSource(filename, **kwargs)
+    elif is_nd2(filename):
+        from biomero_converter.Nd2Source import Nd2Source
+        source = Nd2Source(filename, **kwargs)
     elif is_dicom(filename):
         from biomero_converter.DicomSource import DicomSource
         source = DicomSource(filename, **kwargs)
@@ -75,6 +78,16 @@ def _create_source(filename, **kwargs):
         from biomero_converter.GenericSource import GenericSource
         source = GenericSource(filename, **kwargs)
     return source
+
+
+def is_nd2(filename):
+    """
+    Check if the input is a Nikon .nd2 file or a folder holding .nd2 files (e.g. a JOBS plate acquisition).
+    """
+    if os.path.splitext(filename)[1].lower() == '.nd2':
+        return True
+    from biomero_converter.Nd2Source import Nd2Source
+    return Nd2Source.is_nd2_folder(filename)
 
 
 def is_dicom(filename):
@@ -129,7 +142,8 @@ def get_selections(filename):
         filename (str): Path to the input file or folder.
 
     Returns:
-        list: (label, source kwargs) per Leica image, Incucyte plate or DICOM series, in file order; passing the
+        list: (label, source kwargs) per Leica image, Incucyte plate, DICOM series or ND2 position (not of a plate),
+        in file order; passing the
         source kwargs to convert() converts only that part. Empty when the input has no separate parts.
     """
     input_ext = os.path.splitext(filename)[1].lower()
@@ -144,6 +158,11 @@ def get_selections(filename):
     if input_ext in ('.db', '.isyntax', '.mrxs') or '.zar' in input_ext or '.tif' in input_ext             or input_ext in ('.ome', '.xml'):
         # single image or plate (same order as create_source, so OME-Zarr folders are not searched for DICOM)
         return []
+    if is_nd2(filename):
+        from biomero_converter.Nd2Source import Nd2Source
+        # positions that are not wells of a plate, converted separately
+        return [(f'Position {position}', {'position': position})
+                for position in range(Nd2Source.get_position_count(filename))]
     if is_dicom(filename):
         from biomero_converter.DicomSource import DicomSource
         # label: the series name (as used for the output), its number of slices and the end of its UID

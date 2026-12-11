@@ -11,7 +11,7 @@ from PyInstaller.utils.hooks import collect_all
 # import names (not pip names: pyisyntax is imported as 'isyntax')
 PACKAGES = (
     'biomero_converter',
-    'openslide', 'openslide_bin', 'isyntax', 'imagecodecs', 'pydicom', 'liffile',
+    'openslide', 'openslide_bin', 'isyntax', 'imagecodecs', 'pydicom', 'liffile', 'nd2',
     'ome_zarr', 'zarr', 'numcodecs', 'rocrate',
     'imaging_metadata_converter', 'fair_metadata_integration',
 )

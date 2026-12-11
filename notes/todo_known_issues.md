@@ -82,7 +82,30 @@ conversion thread and call the message handler directly.
 
 ## In progress
 
-(none)
+### ND2 multi-well plates (`Nd2Source`, branch `feature/nd2-plate-source`)
+
+Goal: Nikon plate acquisitions import into OMERO as a Plate (today they arrive as loose images).
+`fractal-nd2-converters` only reads the well from the file name (one file per well); our own `nd2_converter`
+(Leiden-Cell-Observatory/OMERO_scripts, `python/nd2_converter`) reads it from point names but writes one OME-TIFF per
+position, with no plate. `Nd2Source` does both, through the writers' existing plate path.
+
+Done (on the branch):
+- `src/biomero_converter/Nd2Source.py` (via `nd2`): a `.nd2` file or a folder of them (recursive). Well per position:
+  point name (`B02_0000`) -> file name (`WellB02_...`) -> (unnamed point only) the point before it in the same file.
+  All positions with a well: a plate, a well's positions its fields (file and point order). Otherwise separate
+  positions (`position`, default each as `<name>_pos<index>`, as Leica tile scans with gaps).
+- Per-field stage positions: `ImageSource.get_field_position_um(well_id, field_id)` (default: the well's), used by
+  `OmeZarrWriter` (translation per field) and the OME-XML (`WellSample` PositionX/Y).
+- `OmeZarrSource` reads a plate without acquisitions (it failed on `acquisitions[0]`).
+- Tests: the Zenodo JOBS plates (https://zenodo.org/records/15411420: per well, per point, z, t, 6 fields, one
+  well's file) in `test_convert.py`, all 4 output formats round-trip; unit tests of the well assignment.
+  Test data folder overridable with `BIOMERO_TEST_SLIDES` (on Linux: `~/Documents/tmp/slides`).
+
+Still to do:
+- A real whole-plate-in-one-file ND2 (the main case for OMERO): only covered by unit tests on point names.
+- Import a converted plate into OMERO (OME-Zarr HCS through the BIOMERO importer first) and check it shows as a
+  Plate with its wells and fields.
+- Two-letter rows (1536-well plates, `AA01`) are not recognised as wells: the writers assume single-letter rows.
 
 ## TODO
 

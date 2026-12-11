@@ -52,6 +52,10 @@ writing.
 - `**kwargs`: Source specific parameters, e.g.:
   - `plate_id` (str): Incucyte plate ID (default: all plates).
   - `image_uuid` (str) or `image_index` (int): Leica image to convert (default: all images in the file).
+  - `position` (int): Leica tile scan with gaps between its tiles, or Nikon `.nd2` file or folder that is not a
+    plate: the position to convert (default: each position as a separate image, `<name>_pos<index>`). An `.nd2`
+    input is a plate when every position has a well: from its point name (`B02_0000`), else its file name
+    (`WellB02_...`), else (an unnamed point) the point before it in the same file.
   - `crop_to_scan` (bool, default True): MIRAX: crop to the scanned region, leaving out the unscanned (background)
     area around it; no data lost, about twice as fast. The image position is the region's offset in the slide.
     False (command line: `--no-crop_to_scan`; GUI: "Crop slides to the scanned region") keeps the whole slide.

@@ -25,13 +25,15 @@ Tk must be available in the Python installation:
 
 ## Use
 
-1. **Add files** or **Add folder** (folder inputs such as OME-Zarr or DICOM folders), or drag files and folders
+1. **Add files** or **Add folder** (folder inputs such as OME-Zarr, DICOM or Nikon JOBS plate folders), or drag files and folders
    from the file explorer onto the input list; several inputs can be queued. (On Windows, drag and drop does not
    work into an application running as administrator.)
 2. Next to each input, choose **what to convert**. When an input is added, its contents are read and listed:
     - Leica files: their images, by name (with the start of the image UUID, or `#index` for older files);
     - Incucyte archives: their plates (`Plate <id>`);
-    - DICOM files and folders: their series, by the name the converted series gets, with the number of slices.
+    - DICOM files and folders: their series, by the name the converted series gets, with the number of slices;
+    - Nikon `.nd2` files and folders that are not a plate: their positions (`Position <index>`). A plate (wells
+      from the point or file names) is converted as a whole.
 
     The default **All ...** converts every image, plate or series separately. Other inputs (e.g. TIFF, OME-Zarr,
     image `.db`) are converted as a whole.

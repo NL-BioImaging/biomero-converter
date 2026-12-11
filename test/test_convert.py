@@ -8,8 +8,8 @@ import sys
 import tempfile
 
 
-from biomero_converter.converter import init_logging, _convert, get_leica_selections
-from biomero_converter.helper import LEICA_EXTENSIONS, create_source, get_incucyte_plates
+from biomero_converter.converter import init_logging, _convert, get_leica_selections, get_nd2_selections
+from biomero_converter.helper import LEICA_EXTENSIONS, create_source, get_incucyte_plates, is_nd2
 from biomero_converter.Timer import Timer
 from biomero_converter.util import print_dict, print_hbytes
 
@@ -28,7 +28,16 @@ class TestConvert:
     filenames = ['DB/CellsSmall/experiment.db',
                  'tiff/EM04573_01small.ome.tif',
                  'dicom/MRBRAIN.DCM',
-                 'Leica/lif/3dtiny.lif']
+                 'Leica/lif/3dtiny.lif',
+                 # Nikon JOBS plates (https://zenodo.org/records/15411420): a folder of one file per well (also with
+                 # z / t / 6 fields), one file per point, and a single well's file
+                 'nd2/WellPlate_Jobs_3w2p2c0z0t',
+                 'nd2/WellPlate_Jobs_3w2p2c3z0t',
+                 'nd2/WellPlate_Jobs_3w2p2c0z6t',
+                 'nd2/WellPlate_Jobs_3w6p2c0z0t_overlap',
+                 'nd2/WellPlate_Jobs_3w2p2c0z0t_splitP',
+                 'nd2/WellPlate_Jobs_3w2p2c0z0t/WellPlate_Jobs_3w2p2c0z0t/20250506_123408_112/'
+                 'WellB02_ChannelSD DAPI- EM,SD GFP - EM_Seq0000.nd2']
 
     # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
     input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename
@@ -105,6 +114,8 @@ class TestConvert:
             return get_leica_selections(input_filename, source_kwargs)
         if input_ext == '.icarch' and source_kwargs.get('plate_id') is None:
             return [{**source_kwargs, 'plate_id': plate_id} for plate_id in get_incucyte_plates(input_filename)]
+        if is_nd2(input_filename):
+            return get_nd2_selections(input_filename, source_kwargs)
         return [source_kwargs]
 
     def test_convert_leica_positions(self, tmp_path):
@@ -427,3 +438,60 @@ def test_convert_progress_plate(tmp_path, monkeypatch):
     assert len(reports) > 10
     assert all(later >= earlier for earlier, later in zip(reports, reports[1:]))
     assert reports[-1] == 1.0
+
+
+def nd2_positions(names, filename='plate.nd2'):
+    return [{'filename': filename, 'index': index, 'name': name} for index, name in enumerate(names)]
+
+
+def nd2_plate(positions):
+    from biomero_converter.Nd2Source import Nd2Source
+    source = Nd2Source('plate.nd2')
+    source.positions = positions
+    source._assign_wells()
+    if source.is_plate:
+        source._init_plate()
+    return source
+
+
+def test_nd2_whole_plate_in_one_file():
+    # NIS-Elements multipoint / JOBS: all wells in one file, its points named after their wells
+    source = nd2_plate(nd2_positions(['A01_0000', 'A01_0001', 'B12_0000', 'b12_0001']))
+    assert source.is_screen()
+    assert source.get_wells() == ['A1', 'B12']
+    assert source.get_rows() == ['A', 'B']
+    assert source.get_columns() == ['1', '12']
+    assert source.get_fields() == [0, 1]
+    assert source._get_position('B12', 1)['index'] == 3
+
+
+def test_nd2_unnamed_points_belong_to_the_well_before():
+    # as nd2_converter guesses missing position names
+    source = nd2_plate(nd2_positions(['A01_0000', None, 'C3', '']))
+    assert source.is_screen()
+    assert {well: [position['index'] for position in fields] for well, fields in source.wells.items()} == \
+        {'A1': [0, 1], 'C3': [2, 3]}
+
+
+def test_nd2_well_from_filename():
+    # JOBS acquisition split per point: the points have no name
+    positions = (nd2_positions([None], 'WellB02_PointB02_0000_Seq0000.nd2')
+                 + nd2_positions([None], 'WellB02_PointB02_0001_Seq0001.nd2')
+                 + nd2_positions([None], 'WellC02_PointC02_0000_Seq0002.nd2'))
+    source = nd2_plate(positions)
+    assert source.get_wells() == ['B2', 'C2']
+    assert source.get_fields() == [0, 1]
+
+
+def test_nd2_positions_not_wells():
+    # point names that are not wells (or a first point without one): separate positions, not a plate
+    assert not nd2_plate(nd2_positions(['Pos1', 'Pos2'])).is_screen()
+    assert not nd2_plate(nd2_positions([None, 'A01_0001'])).is_screen()
+    assert not nd2_plate(nd2_positions(['A01_0000', 'Region 2'])).is_screen()
+
+
+def test_nd2_channel_color():
+    # NIS-Elements stores channel colors as 0x00BBGGRR
+    from biomero_converter.Nd2Source import bgr_to_rgba
+    assert bgr_to_rgba(0xFF0000) == [0, 0, 1, 1]
+    assert bgr_to_rgba(0x00FF00) == [0, 1, 0, 1]

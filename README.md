@@ -25,6 +25,10 @@ This tool can be used as biomero plugin, Docker container, stand-alone command l
     - all images in a file, or a single image selected by UUID
     - RGB, multi-channel, Z-stack, time series and tile scans (stitched)
     - tile scans with gaps between their tiles: each position as a separate image (or one selected by index)
+  - Nikon NIS-Elements files (.nd2), a file or a folder of them
+    - multi-well plates: a whole plate in one file (points named after their wells, e.g. `B02_0000`), or a JOBS
+      plate acquisition of one file per well (`WellB02_...nd2`) or per point; a well's points are its fields
+    - other multi-position files: each position as a separate image (or one selected by index)
 - Export to Ome formats
   - OME-Tiff
   - OME-Zarr 0.4, 0.5 (default) and 0.6

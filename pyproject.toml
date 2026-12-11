@@ -31,6 +31,7 @@ dependencies = [
     "zarr>=3.2.0",
     "tifffile>=2026.9.20",
     "liffile",
+    "nd2",
     "imagecodecs",
     "imageio",
     "scikit-image",

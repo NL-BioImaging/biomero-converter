@@ -111,10 +111,15 @@ def _convert(input_filename, output_folder, alt_output_folder=None,
                 results.extend(json.loads(result))
             return json.dumps(results)
 
-    # Leica file: each image (if not specified) and each position of a tile scan with gaps (if not specified)
-    from biomero_converter.helper import LEICA_EXTENSIONS
+    # Leica file: each image (if not specified) and each position of a tile scan with gaps (if not specified);
+    # ND2 file or folder that is not a plate: each position (if not specified)
+    from biomero_converter.helper import LEICA_EXTENSIONS, is_nd2
+    selections = None
     if input_ext in LEICA_EXTENSIONS:
         selections = get_leica_selections(input_filename, kwargs)
+    elif is_nd2(input_filename):
+        selections = get_nd2_selections(input_filename, kwargs)
+    if selections is not None:
         logging.info(f'Processing {len(selections)} image(s)')
         results = []
         for index, selection_kwargs in enumerate(selections):
@@ -169,6 +174,25 @@ def get_leica_selections(input_filename, kwargs):
         else:
             expanded.append(selection)
     return expanded
+
+
+def get_nd2_selections(input_filename, kwargs):
+    """
+    Get the source kwargs of each output of an ND2 file or folder: every position if it is not a plate and no
+    position is given, else the input as a whole.
+
+    Returns:
+        list: Source kwargs per output, in file order.
+    """
+    from biomero_converter.Nd2Source import Nd2Source
+
+    if kwargs.get('position') is not None:
+        return [kwargs]
+    position_count = Nd2Source.get_position_count(input_filename)
+    if position_count > 1:
+        logging.info(f'{input_filename}: positions that are not wells of a plate, converting its {position_count} positions')
+        return [{**kwargs, 'position': position} for position in range(position_count)]
+    return [kwargs]
 
 
 class OutputPathError(ValueError):
