@@ -48,7 +48,7 @@ dependencies = [
     "imaging-metadata-converter>=2.1.4",
     # writes the RO-Crate (create_zarr_ro_crate with sources, acquisition and derivation);
     # 0.13: sources outside the store by a local id and their relative localPath, not a file:// URI
-    "fair-metadata-integration>=0.14.0",
+    "fair-metadata-integration>=0.15.0",
 ]
 
 [project.optional-dependencies]

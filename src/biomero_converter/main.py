@@ -20,8 +20,8 @@ def main():
                         help=f'output format: omezarr04, omezarr05, omezarr06 or ometiff (default: {DEFAULT_OUTPUT_FORMAT})')
     parser.add_argument('--isa_record', metavar='URL',
                         help='URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in '
-                             'its RO-Crate (OME-Zarr only; default: the record named by a fame.json or seek.json '
-                             'next to the input, if any)')
+                             'its RO-Crate (OME-Zarr only). A fame.json or seek.json next to the input is packaged '
+                             'in the RO-Crate as it is, either way')
     parser.add_argument('--metadata_file', metavar='PATH',
                         help='a separate file of acquisition metadata (e.g. XML exported by the microscope '
                              'software, or JSON / YAML), used as well as the input\'s own: where both give a value, '

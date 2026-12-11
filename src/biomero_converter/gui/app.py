@@ -46,8 +46,9 @@ INPUT_FILETYPES = [
 # license dropdown: the license each output's RO-Crate states, by its short name
 LICENSES = {license['name']: license['url'] for license in COMMON_LICENSES}
 DEFAULT_LICENSE_NAME = DEFAULT_LICENSE['name']
-# what an input's Metadata window sets, by default: the license its output's RO-Crate states; no ISA record (then
-# the one named by a fame.json or seek.json next to the input, if any); no separate acquisition metadata file
+# what an input's Metadata window sets, by default: the license its output's RO-Crate states; no ISA record (a
+# fame.json or seek.json next to the input is packaged in the RO-Crate either way); no separate acquisition metadata
+# file
 DEFAULT_SETTINGS = {'license': DEFAULT_LICENSE_NAME, 'record': '', 'metadata_file': ''}
 METADATA_LABEL = 'Metadata'
 SETTINGS_TAB = 'Settings'
@@ -234,7 +235,7 @@ class MetadataWindow(customtkinter.CTkToplevel):
         rows = [('License', self.license_menu, 'The license the output is shared under, stated in its RO-Crate.'),
                 ('ISA record', self.record_entry,
                  'The URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in its '
-                 'RO-Crate. Empty: the record named by a fame.json or seek.json next to the input, if any.'),
+                 'RO-Crate. A fame.json or seek.json next to the input is packaged in the RO-Crate either way.'),
                 ('Acquisition metadata file', self.metadata_file_entry,
                  'A separate file of acquisition metadata (e.g. XML exported by the microscope software), used '
                  'as well as the input\'s own: where both give a value (also the pixel size), the file\'s.')]
