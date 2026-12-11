@@ -280,6 +280,57 @@ def test_tiff_without_spatial_metadata(tmp_path):
     assert (source.get_rotation(), source.get_position_um()) == (None, {})
 
 
+
+def test_metadata_file_yaml(tmp_path):
+    # a separate metadata file is mapped as the source's own metadata would be: here the scan rotation
+    path = tmp_path / 'a.tif'
+    tiny_tiff(path)
+    metadata_file = tmp_path / 'acquisition.yaml'
+    metadata_file.write_text('FEI_HELIOS:\n  Beam:\n    ElectricRotate: -30\n')
+    source = create_source(str(path), metadata_file=str(metadata_file))
+    source.init_metadata()
+    assert source.get_rotation() == -30.0
+    assert source.metadata_file == str(metadata_file)
+    source.close()
+
+
+def test_metadata_file_wins_where_both_give_a_value(tmp_path):
+    path = tmp_path / 'a.tif'
+    tiny_tiff(path, '[Beam]\r\nElectricRotate=-30\r\nHFW=64um\r\n')
+    metadata_file = tmp_path / 'acquisition.json'
+    metadata_file.write_text(json.dumps({'FEI_HELIOS': {'Beam': {'ElectricRotate': 15}}}))
+    source = create_source(str(path), metadata_file=str(metadata_file))
+    source.init_metadata()
+    assert source.get_rotation() == 15.0                         # the file's
+    assert source.get_pixel_size_um() == {'x': 2.0, 'y': 2.0}    # the source's own, which the file does not give
+    source.close()
+
+
+def test_metadata_file_xml_under_its_root_element(tmp_path):
+    from biomero_converter.metadata_view import read_metadata
+    path = tmp_path / 'a.tif'
+    tiny_tiff(path)
+    metadata_file = tmp_path / 'export.xml'
+    metadata_file.write_text('<?xml version="1.0"?><Fibics version="1.0"><Scan><Ux>0.5</Ux></Scan></Fibics>')
+    source = read_metadata(str(path), ('source',), metadata_file=str(metadata_file))['source']
+    assert source['Fibics']['Scan']['Ux'] == 0.5
+
+
+def test_metadata_file_not_metadata(tmp_path):
+    path = tmp_path / 'a.tif'
+    tiny_tiff(path)
+    metadata_file = tmp_path / 'list.yaml'
+    metadata_file.write_text('- a\n- b\n')
+    with pytest.raises(ValueError):
+        create_source(str(path), metadata_file=str(metadata_file))
+
+
+def test_ro_crate_isa_record(tmp_path):
+    record = 'https://seek.famenl.org/assays/46'
+    create_ro_crate(StubSource({}), str(tmp_path), part_of=record)
+    assert read_crate_graph(tmp_path)['./']['isPartOf'] == {'@id': record}
+
+
 CIQTEK_HEADER = '[Beam]\r\nElectricRotate=-30\r\n'
 
 

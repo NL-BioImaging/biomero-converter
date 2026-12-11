@@ -324,15 +324,16 @@ def test_gui_row_has_metadata_button(app, tmp_path, monkeypatch):
     assert frame.rows[frame.inputs[0]].metadata_button.cget('text') == 'Metadata'
 
 
-def test_gui_row_license(app, tmp_path, monkeypatch):
-    # each input has a license dropdown: what its output's RO-Crate states, CC BY 4.0 unless chosen
+def test_gui_row_settings(app, tmp_path, monkeypatch):
+    # each input's Metadata window sets its license (CC BY 4.0 unless chosen), the ISA record it belongs to and a
+    # separate metadata file; the conversion is given them, the record and file only when set
     from biomero_converter.gui import ConverterFrame
     from biomero_converter.gui import app as gui_app
     monkeypatch.setattr(gui_app, 'get_selections', lambda path: [])
     calls = []
 
     def fake_convert(input_path, output_folder, output_format=None, progress=None, overwrite=True, **source_kwargs):
-        calls.append((os.path.basename(input_path), source_kwargs['license']))
+        calls.append((os.path.basename(input_path), source_kwargs))
         return json.dumps([{'name': 'out', 'full_path': os.path.join(output_folder, 'out.ome.zarr')}])
 
     monkeypatch.setattr(gui_app, 'convert', fake_convert)
@@ -340,16 +341,26 @@ def test_gui_row_license(app, tmp_path, monkeypatch):
     frame.add_inputs([str(tmp_path / 'a.tif'), str(tmp_path / 'b.tif')])
     wait_until_read(frame)
     first, second = (frame.rows[path] for path in frame.inputs)
-    assert first.license_menu.get() == 'CC BY 4.0'
-    assert 'CC0 1.0' in first.license_menu.cget('values')
-    second.license_menu.set('CC0 1.0')
+    assert first.license == 'https://creativecommons.org/licenses/by/4.0/'
+
+    window = frame.show_metadata(second)
+    assert window.tabs.get() == 'Settings'
+    assert window.license_menu.get() == 'CC BY 4.0' and 'CC0 1.0' in window.license_menu.cget('values')
+    second.set_setting('license', 'CC0 1.0')
+    record = 'https://seek.famenl.org/assays/46'
+    window.record_entry.insert(0, record)
+    window.entry_changed(window.record_entry, 'record')
+    assert second.metadata_button.cget('text') != first.metadata_button.cget('text') == 'Metadata'
+
     frame.set_output_folder(str(tmp_path / 'output'))
     frame.start_conversion()
-    assert second.license_menu.cget('state') == 'disabled'     # no changes while converting
     wait_until_done(frame)
-    assert calls == [('a.tif', 'https://creativecommons.org/licenses/by/4.0/'),
-                     ('b.tif', 'https://creativecommons.org/publicdomain/zero/1.0/')]
-    assert second.license_menu.cget('state') == 'normal'
+    assert calls == [('a.tif', {'license': 'https://creativecommons.org/licenses/by/4.0/'}),
+                     ('b.tif', {'license': 'https://creativecommons.org/publicdomain/zero/1.0/', 'part_of': record})]
+
+    frame.apply_settings_to_all(second)
+    assert first.settings == second.settings
+    window.destroy()
 
 
 def test_gui_empty_list_hint(app, tmp_path, monkeypatch):
@@ -426,3 +437,23 @@ def test_gui_icon_files_ship_with_package():
     from biomero_converter.gui.app import ICON_DIR
     assert os.path.isfile(os.path.join(ICON_DIR, 'logo.ico'))
     assert os.path.isfile(os.path.join(ICON_DIR, 'logo.png'))
+
+
+def test_gui_metadata_window_reads_metadata_file(app, tmp_path):
+    # a metadata file chosen in the Settings tab is read with the input's own metadata
+    from biomero_converter.gui.app import MetadataWindow, _InputRow
+    path = str(tmp_path / 'a.tif')
+    tifffile.imwrite(path, np.zeros((32, 32), dtype=np.uint8))
+    metadata_file = tmp_path / 'acquisition.yaml'
+    metadata_file.write_text('FEI_HELIOS:\n  Beam:\n    ElectricRotate: -30\n')
+    frame = customtkinter.CTkFrame(app)
+    row = _InputRow(frame, 0, path, lambda row: None)
+    window = MetadataWindow(app, path, row=row)
+    window.thread.join(60)
+    window.set_metadata_file(str(metadata_file))
+    assert row.metadata_file == os.path.normpath(str(metadata_file))
+    window.thread.join(60)
+    while not window.results.empty():
+        window._poll()
+    assert 'rotation: -30.0' in window.text('Spatial')
+    window.destroy()

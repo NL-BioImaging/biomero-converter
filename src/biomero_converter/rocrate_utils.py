@@ -19,9 +19,11 @@ MODEL_SCHEMA_URL = ('https://github.com/NL-BioImaging/imaging-metadata-converter
 CONVERTER_URL = 'https://github.com/NL-BioImaging/biomero-converter'
 
 
-def create_ro_crate(source, dest_path, license=None):
+def create_ro_crate(source, dest_path, license=None, part_of=None):
     """Write the RO-Crate of the OME-Zarr store *dest_path*, converted from *source*, into the store; return it.
-    *license* is the URL of the data's license (default: fair-metadata-integration's, CC BY 4.0)."""
+    *license* is the URL of the data's license (default: fair-metadata-integration's, CC BY 4.0). *part_of* is the
+    URL of the ISA record (e.g. an assay in FAME / SEEK) the data belongs to; without it, fair-metadata-integration
+    takes it from a fame.json or seek.json next to the source, if there is one."""
     source_name = os.path.basename(os.path.normpath(source.uri))
     # the crate is published as the conversion ends
     conversion_time = datetime.now().astimezone()
@@ -46,6 +48,7 @@ def create_ro_crate(source, dest_path, license=None):
         metadata_conforms_to=schema,
         description=f'OME-Zarr image converted by biomero-converter from {source_name}',
         license=license,
+        part_of=part_of or None,
         source_paths=[source.uri],
         acquisition_metadata=acquisition_metadata(source, model_metadata.get('Instrument', {})),
         derivation={'name': 'Conversion to OME-Zarr', 'end_time': conversion_time,

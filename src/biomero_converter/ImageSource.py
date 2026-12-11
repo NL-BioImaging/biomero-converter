@@ -22,6 +22,22 @@ class ImageSource(ABC):
         """
         self.uri = uri
         self.metadata = metadata
+        self.metadata_file = None
+        self.file_metadata = {}
+
+    def set_metadata_file(self, path):
+        """
+        Use the acquisition metadata in a separate file (e.g. an XML file exported by the microscope software) as
+        well as the source's own: it is mapped onto the imaging metadata model in the same way, and where both
+        give a value, the file's is used. Set before the metadata is read (init_metadata).
+
+        Args:
+            path (str): Path to an XML, JSON or YAML file.
+        """
+        from biomero_converter.metadata import read_metadata_file
+        self.file_metadata = read_metadata_file(path)
+        self.metadata_file = path
+        self._model_metadata = None
 
     def init_metadata(self):
         """
@@ -289,6 +305,18 @@ class ImageSource(ABC):
         """
         return self.get_acquisition_metadata()
 
+    def get_all_source_metadata(self):
+        """
+        Get the source metadata with that of a separate metadata file (set_metadata_file()) merged in: the file's
+        values where both give one.
+        """
+        from biomero_converter.metadata import merge_metadata
+        source_metadata = self.get_source_metadata()
+        file_metadata = getattr(self, 'file_metadata', None)    # a source need not call ImageSource.__init__
+        if not file_metadata:
+            return source_metadata
+        return merge_metadata(source_metadata or {}, file_metadata)
+
     def get_model_metadata(self):
         """
         Get the source metadata mapped onto the common imaging metadata model
@@ -300,7 +328,7 @@ class ImageSource(ABC):
         # converted once, as the OME writer and the RO-Crate both ask for it; as plain data (bytes as text, numpy
         # values as numbers), as the converter's JSON examples hold it
         if getattr(self, '_model_metadata', None) is None:
-            self._model_metadata = convert_metadata(to_plain_types(self.get_source_metadata()))
+            self._model_metadata = convert_metadata(to_plain_types(self.get_all_source_metadata()))
         return self._model_metadata
 
     def get_spatial_metadata(self, shape=None):
