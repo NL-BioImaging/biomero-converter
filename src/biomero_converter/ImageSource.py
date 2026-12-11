@@ -204,6 +204,12 @@ class ImageSource(ABC):
         """
         raise NotImplementedError("The 'get_position_um' method must be implemented by subclasses.")
 
+    def get_field_position_um(self, well_id, field_id):
+        """
+        Get the position in micrometers of a field of a well: by default that of the well.
+        """
+        return self.get_position_um(well_id)
+
     def get_channels(self):
         """
         Get channel metadata in NGFF format, color provided as RGBA list with values between 0 and 1

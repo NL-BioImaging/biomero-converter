@@ -140,9 +140,9 @@ class OmeZarrWriter(OmeWriter):
             row_group = zarr_root.require_group(str(row))
             well_group = row_group.require_group(str(col))
             write_well_metadata(well_group, fields, fmt=self.ome_format)
-            position = source.get_position_um(well_id)
             for field_id in fields:
                 with progress.step(index / nimages, (index + 1) / nimages):
+                    position = source.get_field_position_um(well_id, field_id)
                     image_group = well_group.require_group(field_id)
                     data = source.get_data(self.dim_order, well_id=well_id, field_id=field_id)
                     window_scanner = WindowScanner()
