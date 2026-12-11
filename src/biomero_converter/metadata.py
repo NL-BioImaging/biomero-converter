@@ -109,6 +109,36 @@ def decode_metadata(value: Any) -> Any:
     return drop_document_details(value)
 
 
+def read_metadata_file(path) -> Dict:
+    """Read a file of acquisition metadata, e.g. an XML file exported by the microscope software, into the
+    structure embedded vendor metadata is decoded into: an XML document as a mapping under its root element (as
+    decode_metadata), a JSON or YAML file as the mapping it holds."""
+    with open(path, encoding='utf-8-sig') as file:
+        text = file.read()
+    if text.lstrip().startswith('<'):
+        value = parse_xml(text)
+        if value is None:
+            raise ValueError(f'{path} is not a well-formed XML document')
+        value = drop_document_details(value)
+    else:
+        import yaml
+        value = yaml.safe_load(text)
+    if not isinstance(value, dict):
+        raise ValueError(f'{path} holds no metadata mapping')
+    return value
+
+
+def merge_metadata(base: Dict, extra: Dict) -> Dict:
+    """*base* with *extra* merged into it, nested mappings key by key; where both have a value, extra's."""
+    merged = dict(base)
+    for key, value in extra.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = merge_metadata(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
 def parse_xml(value: str) -> Optional[Dict]:
     """Return value parsed as an xml document, or None if it is not one.
 

@@ -11,7 +11,9 @@ def create_source(filename, **kwargs):
 
     Args:
         filename (str): Path to the input file or Incucyte .icarch file.
-        **kwargs: Source-specific parameters (e.g., plate_id for Incucyte).
+        **kwargs: Source-specific parameters (e.g., plate_id for Incucyte), and metadata_file: a separate file of
+            acquisition metadata (e.g. XML exported by the microscope software) to use as well (see
+            ImageSource.set_metadata_file()).
 
     Returns:
         ImageSource: Source object for the input file.
@@ -19,6 +21,14 @@ def create_source(filename, **kwargs):
     Raises:
         ValueError: If the file format is unsupported.
     """
+    metadata_file = kwargs.pop('metadata_file', None)
+    source = _create_source(filename, **kwargs)
+    if metadata_file:
+        source.set_metadata_file(metadata_file)
+    return source
+
+
+def _create_source(filename, **kwargs):
     input_ext = os.path.splitext(filename)[1].lower()
     if input_ext not in WHOLE_SLIDE_EXTENSIONS:
         kwargs.pop('crop_to_scan', None)

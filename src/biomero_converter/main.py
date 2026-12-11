@@ -18,6 +18,14 @@ def main():
     parser.add_argument('--altoutputfolder', help='alternative output folder')
     parser.add_argument('--outputformat', default=DEFAULT_OUTPUT_FORMAT,
                         help=f'output format: omezarr04, omezarr05, omezarr06 or ometiff (default: {DEFAULT_OUTPUT_FORMAT})')
+    parser.add_argument('--isa_record', metavar='URL',
+                        help='URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in '
+                             'its RO-Crate (OME-Zarr only; default: the record named by a fame.json or seek.json '
+                             'next to the input, if any)')
+    parser.add_argument('--metadata_file', metavar='PATH',
+                        help='a separate file of acquisition metadata (e.g. XML exported by the microscope '
+                             'software, or JSON / YAML), used as well as the input\'s own: where both give a value, '
+                             'the file\'s')
     parser.add_argument('--show_progress', action='store_true')
     parser.add_argument('--verbose', action='store_true')
     # Allow additional arguments for source-specific parameters (e.g., --plateid)
@@ -44,6 +52,8 @@ def main():
     if args.position is not None:
         source_kwargs['position'] = args.position
     source_kwargs['crop_to_scan'] = args.crop_to_scan
+    if args.metadata_file:
+        source_kwargs['metadata_file'] = args.metadata_file
 
     if args.metadata is not None:
         views = VIEWS if args.metadata == 'all' else (args.metadata,)
@@ -58,6 +68,7 @@ def main():
         output_format=args.outputformat,
         show_progress=args.show_progress,
         verbose=args.verbose,
+        part_of=args.isa_record,
         **source_kwargs
     )
 

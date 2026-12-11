@@ -185,7 +185,8 @@ def check_output_path(input_path, output_path):
 
 def _convert_single(input_filename, output_folder, alt_output_folder=None,
                     output_format=None, show_progress=False,
-                    verbose=False, progress=None, overwrite=True, license=None, **kwargs):
+                    verbose=False, progress=None, overwrite=True, license=None, part_of=None, metadata_file=None,
+                    **kwargs):
     """
     Convert a single source to OME format.
 
@@ -202,6 +203,11 @@ def _convert_single(input_filename, output_folder, alt_output_folder=None,
             result has 'skipped': True.
         license (str, optional): URL of the license of the output, stated in its RO-Crate (OME-Zarr only;
             default: fair-metadata-integration's, CC BY 4.0).
+        part_of (str, optional): URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated
+            in its RO-Crate (OME-Zarr only; default: the record named by a fame.json or seek.json next to the input,
+            if any).
+        metadata_file (str, optional): A separate file of acquisition metadata (e.g. XML exported by the
+            microscope software), used as well as the input's own: where both give a value, the file's.
         **kwargs: Source-specific parameters (e.g., plate_id for Incucyte).
 
     Returns:
@@ -217,7 +223,7 @@ def _convert_single(input_filename, output_folder, alt_output_folder=None,
             output_format = DEFAULT_OUTPUT_FORMAT
 
     logging.info(f'Importing {input_filename}')
-    source = create_source(input_filename, **kwargs)
+    source = create_source(input_filename, metadata_file=metadata_file, **kwargs)
     writer, output_ext = create_writer(output_format, verbose=verbose)
     
     source.init_metadata()
@@ -241,7 +247,7 @@ def _convert_single(input_filename, output_folder, alt_output_folder=None,
             return json.dumps([{'name': name, 'full_path': output_path, 'skipped': True}])
         if not os.path.exists(output_folder):
             os.makedirs(output_folder)
-        output = writer.write(output_path, source, progress=progress, license=license, **kwargs)
+        output = writer.write(output_path, source, progress=progress, license=license, part_of=part_of, **kwargs)
     finally:
         source.close()
 

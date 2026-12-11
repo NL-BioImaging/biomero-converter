@@ -46,6 +46,11 @@ INPUT_FILETYPES = [
 # license dropdown: the license each output's RO-Crate states, by its short name
 LICENSES = {license['name']: license['url'] for license in COMMON_LICENSES}
 DEFAULT_LICENSE_NAME = DEFAULT_LICENSE['name']
+# what an input's Metadata window sets, by default: the license its output's RO-Crate states; no ISA record (then
+# the one named by a fame.json or seek.json next to the input, if any); no separate acquisition metadata file
+DEFAULT_SETTINGS = {'license': DEFAULT_LICENSE_NAME, 'record': '', 'metadata_file': ''}
+METADATA_LABEL = 'Metadata'
+SETTINGS_TAB = 'Settings'
 
 # selection dropdown entries without parts to choose from
 WHOLE_FILE = 'Whole file'
@@ -107,26 +112,23 @@ class _QueueLogHandler(logging.Handler):
 
 
 class _InputRow:
-    """One input in the input list: its path, a dropdown to choose which part of it to convert, a button to show
-    its metadata and a dropdown with the license of its output."""
+    """One input in the input list: its path, a dropdown to choose which part of it to convert, and a button to
+    show its metadata and set what its output's RO-Crate states (license, ISA record, a separate acquisition
+    metadata file)."""
 
     def __init__(self, master, row, path, show_metadata):
         self.path = path
         self.selections = []            # (label, source kwargs) per part; empty: the whole file
         self.all_label = None           # dropdown entry that converts every part
+        self.settings = dict(DEFAULT_SETTINGS)
         self.label = customtkinter.CTkLabel(master, text=_short_path(path), anchor='w')
         self.label.grid(row=row, column=0, sticky='ew', pady=2, padx=5)
         self.menu = customtkinter.CTkOptionMenu(master, values=[READING], width=300, dynamic_resizing=False)
         self.menu.grid(row=row, column=1, sticky='e', pady=2, padx=5)
         self.menu.configure(state='disabled')
-        self.metadata_button = customtkinter.CTkButton(master, text='Metadata', width=80,
+        self.metadata_button = customtkinter.CTkButton(master, text=METADATA_LABEL, width=95,
                                                        command=lambda: show_metadata(self))
         self.metadata_button.grid(row=row, column=2, sticky='e', pady=2, padx=5)
-        # the license the output's RO-Crate states
-        self.license_menu = customtkinter.CTkOptionMenu(master, values=list(LICENSES), width=130,
-                                                        dynamic_resizing=False)
-        self.license_menu.set(DEFAULT_LICENSE_NAME)
-        self.license_menu.grid(row=row, column=3, sticky='e', pady=2, padx=5)
         self.ready = False
 
     def set_selections(self, selections):
@@ -143,12 +145,37 @@ class _InputRow:
     def set_state(self, state):
         # only inputs with parts to choose from have an enabled dropdown
         self.menu.configure(state=state if self.selections else 'disabled')
-        self.license_menu.configure(state=state)
+
+    def set_setting(self, key, value):
+        """Set one of the settings (see DEFAULT_SETTINGS); the button shows when any differs from the default."""
+        self.settings[key] = value
+        changed = any(self.settings[key] != DEFAULT_SETTINGS[key] for key in DEFAULT_SETTINGS)
+        self.metadata_button.configure(text=METADATA_LABEL + (' \u2022' if changed else ''))
 
     @property
     def license(self):
         """The URL of the license chosen."""
-        return LICENSES[self.license_menu.get()]
+        return LICENSES[self.settings['license']]
+
+    @property
+    def record(self):
+        """The URL of the ISA record entered, or None."""
+        return self.settings['record'].strip() or None
+
+    @property
+    def metadata_file(self):
+        """The separate acquisition metadata file chosen, or None."""
+        return self.settings['metadata_file'].strip() or None
+
+    def conversion_options(self):
+        """What the conversion of this input is given besides its part: its license, and its ISA record and
+        metadata file if set."""
+        options = {'license': self.license}
+        if self.record:
+            options['part_of'] = self.record
+        if self.metadata_file:
+            options['metadata_file'] = self.metadata_file
+        return options
 
     def get_parts(self):
         """The (label, source kwargs) to convert for the current choice."""
@@ -163,7 +190,6 @@ class _InputRow:
         self.label.destroy()
         self.menu.destroy()
         self.metadata_button.destroy()
-        self.license_menu.destroy()
 
 
 class MetadataWindow(customtkinter.CTkToplevel):
@@ -172,23 +198,91 @@ class MetadataWindow(customtkinter.CTkToplevel):
 
     TABS = {'Spatial': 'spatial', 'Source': 'source', 'Model': 'model'}
 
-    def __init__(self, master, path, part_label=None, source_kwargs=None):
+    def __init__(self, master, path, part_label=None, source_kwargs=None, row=None, apply_to_all=None):
         super().__init__(master)
         name = os.path.basename(os.path.normpath(path)) + (f' ({part_label})' if part_label else '')
         self.title(f'Metadata: {name}')
         self.geometry('720x560')
         self.transient(master.winfo_toplevel())
+        self.path = path
+        self.source_kwargs = dict(source_kwargs or {})
+        self.row = row
         self.results = queue.Queue()
         self.tabs = customtkinter.CTkTabview(self)
         self.tabs.pack(fill='both', expand=True, padx=10, pady=(5, 0))
+        if row is not None:
+            self._add_settings_tab(row, apply_to_all)
         self.boxes = {}
         for tab in self.TABS:
             box = customtkinter.CTkTextbox(self.tabs.add(tab), wrap='none', font=('Courier New', 12))
             box.pack(fill='both', expand=True)
             self.boxes[tab] = box
-            self._set_text(tab, 'Reading...')
         customtkinter.CTkButton(self, text='Copy', width=80, command=self.copy).pack(anchor='e', padx=10, pady=10)
-        self.thread = threading.Thread(target=self._read, args=(path, source_kwargs or {}), daemon=True)
+        self.read()
+
+    def _add_settings_tab(self, row, apply_to_all):
+        """What the output's RO-Crate states and which metadata is used, for this input: its license, the ISA
+        record it belongs to and a separate acquisition metadata file."""
+        tab = self.tabs.add(SETTINGS_TAB)
+        tab.grid_columnconfigure(1, weight=1)
+        self.license_menu = customtkinter.CTkOptionMenu(
+            tab, values=list(LICENSES), width=160, dynamic_resizing=False,
+            command=lambda value: row.set_setting('license', value))
+        self.license_menu.set(row.settings['license'])
+        self.record_entry = customtkinter.CTkEntry(tab, placeholder_text='e.g. https://seek.famenl.org/assays/46')
+        self.metadata_file_entry = customtkinter.CTkEntry(tab, placeholder_text='an XML, JSON or YAML file')
+        rows = [('License', self.license_menu, 'The license the output is shared under, stated in its RO-Crate.'),
+                ('ISA record', self.record_entry,
+                 'The URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in its '
+                 'RO-Crate. Empty: the record named by a fame.json or seek.json next to the input, if any.'),
+                ('Acquisition metadata file', self.metadata_file_entry,
+                 'A separate file of acquisition metadata (e.g. XML exported by the microscope software), used '
+                 'as well as the input\'s own: where both give a value (also the pixel size), the file\'s.')]
+        for index, (label, widget, hint) in enumerate(rows):
+            customtkinter.CTkLabel(tab, text=label, anchor='w').grid(row=2 * index, column=0, sticky='w',
+                                                                      pady=(10, 0), padx=5)
+            widget.grid(row=2 * index, column=1, sticky='ew' if widget is not self.license_menu else 'w',
+                        pady=(10, 0), padx=5)
+            customtkinter.CTkLabel(tab, text=hint, anchor='w', justify='left', wraplength=560,
+                                   text_color='gray').grid(row=2 * index + 1, column=1, columnspan=2, sticky='w',
+                                                           padx=5)
+        self.record_entry.insert(0, row.settings['record'])
+        self.metadata_file_entry.insert(0, row.settings['metadata_file'])
+        customtkinter.CTkButton(tab, text='Browse', width=80, command=self.browse_metadata_file).grid(
+            row=4, column=2, sticky='e', pady=(10, 0), padx=5)
+        for entry, key in ((self.record_entry, 'record'), (self.metadata_file_entry, 'metadata_file')):
+            entry.bind('<KeyRelease>', lambda event, entry=entry, key=key: row.set_setting(key, entry.get()))
+            entry.bind('<FocusOut>', lambda event, entry=entry, key=key: self.entry_changed(entry, key))
+        if apply_to_all is not None:
+            customtkinter.CTkButton(tab, text='Apply to all inputs', command=lambda: apply_to_all(row)).grid(
+                row=6, column=0, columnspan=3, sticky='w', pady=20, padx=5)
+
+    def entry_changed(self, entry, key):
+        """An entry was left: keep its value, and read the metadata again with another metadata file."""
+        self.row.set_setting(key, entry.get())
+        if key == 'metadata_file' and self.source_kwargs.get('metadata_file') != self.row.metadata_file:
+            self.read()
+
+    def set_metadata_file(self, path):
+        self.metadata_file_entry.delete(0, 'end')
+        self.metadata_file_entry.insert(0, os.path.normpath(path) if path else '')
+        self.entry_changed(self.metadata_file_entry, 'metadata_file')
+
+    def browse_metadata_file(self):
+        path = filedialog.askopenfilename(parent=self, title='Select an acquisition metadata file',
+                                          filetypes=[('Metadata', '*.xml *.json *.yaml *.yml'), ('All files', '*')])
+        if path:
+            self.set_metadata_file(path)
+
+    def read(self):
+        """Read the metadata in the background (again), with the row's metadata file, if any."""
+        if self.row is not None:
+            self.source_kwargs.pop('metadata_file', None)
+            if self.row.metadata_file:
+                self.source_kwargs['metadata_file'] = self.row.metadata_file
+        for tab in self.TABS:
+            self._set_text(tab, 'Reading...')
+        self.thread = threading.Thread(target=self._read, args=(self.path, dict(self.source_kwargs)), daemon=True)
         self.thread.start()
         self.after(POLL_INTERVAL_MS, self._poll)
 
@@ -220,8 +314,9 @@ class MetadataWindow(customtkinter.CTkToplevel):
 
     def copy(self):
         """Copy the metadata of the tab shown."""
-        self.clipboard_clear()
-        self.clipboard_append(self.text(self.tabs.get()))
+        if self.tabs.get() in self.boxes:
+            self.clipboard_clear()
+            self.clipboard_append(self.text(self.tabs.get()))
 
 
 class ConverterFrame(customtkinter.CTkFrame):
@@ -268,8 +363,8 @@ class ConverterFrame(customtkinter.CTkFrame):
             self.input_list, text_color='gray', justify='left', anchor='w',
             text='No inputs yet: Add files or Add folder, or drop them here.\n'
                  'Each input gets a Metadata button, to check what is read from it before converting,\n'
-                 'and the license its output is shared under (stated in its RO-Crate).')
-        self.empty_hint.grid(row=0, column=0, columnspan=4, sticky='w', pady=10, padx=5)
+                 'and to set its license, the ISA record it belongs to and a separate acquisition metadata file.')
+        self.empty_hint.grid(row=0, column=0, columnspan=3, sticky='w', pady=10, padx=5)
         self.input_list.grid_columnconfigure(0, weight=1)
         self.add_files_button = customtkinter.CTkButton(input_frame, text='Add files', command=self.browse_files)
         self.add_files_button.grid(row=1, column=1, sticky='ew', pady=5, padx=5)
@@ -403,7 +498,6 @@ class ConverterFrame(customtkinter.CTkFrame):
                 self._register_drop(row.label)
                 self._register_drop(row.menu)
                 self._register_drop(row.metadata_button)
-                self._register_drop(row.license_menu)
             thread = threading.Thread(target=self._read_contents, args=(path,), daemon=True)
             self.scan_threads.append(thread)
             thread.start()
@@ -442,7 +536,15 @@ class ConverterFrame(customtkinter.CTkFrame):
     def show_metadata(self, row):
         """Open a window with the metadata of an input: of the part chosen, the first one for "All"."""
         label, source_kwargs = row.get_parts()[0]
-        return MetadataWindow(self, row.path, label, self._source_options(row.path, source_kwargs))
+        return MetadataWindow(self, row.path, label, self._source_options(row.path, source_kwargs), row=row,
+                              apply_to_all=self.apply_settings_to_all)
+
+    def apply_settings_to_all(self, row):
+        """Give every input the settings of *row* (license, ISA record, metadata file)."""
+        for other in self.rows.values():
+            for key, value in row.settings.items():
+                other.set_setting(key, value)
+        self.log(f'Metadata settings of {os.path.basename(row.path)} applied to all {len(self.rows)} inputs.')
 
     def browse_output(self):
         path = filedialog.askdirectory(parent=self, title='Select output folder')
@@ -472,7 +574,7 @@ class ConverterFrame(customtkinter.CTkFrame):
             return
 
         # one conversion per chosen part ("All": each part; no parts: the whole input)
-        conversions = [(path, label, {**self._source_options(path, source_kwargs), 'license': row.license},
+        conversions = [(path, label, {**self._source_options(path, source_kwargs), **row.conversion_options()},
                         resolve_output_folder(self.output_folder, path))
                        for path, row in self.rows.items()
                        for label, source_kwargs in row.get_parts()]

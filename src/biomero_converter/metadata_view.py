@@ -31,7 +31,7 @@ def read_metadata(input_filename, views=VIEWS, **source_kwargs):
     try:
         source.init_metadata()
         readers = {
-            'source': source.get_source_metadata,
+            'source': source.get_all_source_metadata,
             'model': source.get_model_metadata,
             'spatial': lambda: {'pixel_size': source.get_pixel_size_um(), 'position': source.get_position_um(),
                                 'rotation': source.get_rotation()},
