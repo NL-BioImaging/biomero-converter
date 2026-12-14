@@ -39,6 +39,10 @@ Tk must be available in the Python installation:
     **Metadata** shows what is read from an input (the part chosen, or the first for **All ...**), without
     converting it: **Spatial** (the pixel size, position and rotation the conversion writes), **Source** (the
     vendor metadata as read) and **Model** (mapped onto the imaging metadata model). **Copy** copies the tab shown.
+    Its **Settings** tab sets, for that input, what the output's RO-Crate states: the **License**, the **ISA
+    record** it belongs to (the URL of e.g. an assay in FAME / SEEK; a `fame.json` or `seek.json` next to the input
+    is packaged in the RO-Crate either way), and an **Acquisition metadata file** used as well as the input's own
+    metadata (where both give a value, the file's).
 3. Choose the **output folder** (default: `converted`, next to each input): **Browse** to a folder, or type a
    **relative path** (e.g. `converted`, or `.`) to
    write each input's output next to it: `C:\Data\Leica\a.lif` with `converted` is written to

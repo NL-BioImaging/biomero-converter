@@ -32,6 +32,11 @@ Refer to the main script for all available arguments:
   (the pixel size, position and rotation the conversion writes) or `all` (default). Combine with `--image_uuid` or
   `--plateid` for one part of the input.
 - `--altoutputfolder`: Alternative output folder (optional)
+- `--isa_record URL`: URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in its
+  RO-Crate as the record it is part of (OME-Zarr only). A `fame.json` or `seek.json` next to the input (e.g. from
+  `fmi record <url> <folder>`) is packaged in the RO-Crate as it is, either way
+- `--metadata_file PATH`: A separate file of acquisition metadata (e.g. XML exported by the microscope software, or
+  JSON / YAML), used as well as the input's own: where both give a value, the file's
 - `--outputformat`: Output format: `omezarr04`, `omezarr05`, `omezarr06` (OME-Zarr version) or `ometiff` (default: `omezarr05`)
 - `--show_progress`: Show progress bar (flag)
 - `--verbose`: Enable verbose logging (flag)
