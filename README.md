@@ -32,6 +32,11 @@ This tool can be used as biomero plugin, Docker container, stand-alone command l
   - (Large) whole slide images
   - Screen Plate Well / High Content Screening format
 - Compatible with Omero
+- An RO-Crate in every OME-Zarr output, written with
+  [fair-metadata-integration](https://github.com/NL-BioImaging/fair-metadata-integration): the store, its license,
+  where it came from (the source, its acquisition, the conversion), its acquisition metadata on the imaging
+  metadata model, and the ISA record (e.g. an assay in FAME) it belongs to: given as `--isa_record` or in the GUI,
+  and a `fame.json` or `seek.json` next to the input is packaged in it as it is
 - Pure Python, no Java: vendor formats are read without Bio-Formats
 - Desktop GUI for Windows, macOS and Linux (see below)
 
