@@ -622,6 +622,10 @@ image <code>.db</code>) are converted as a whole.</p>
 <p><strong>Metadata</strong> shows what is read from an input (the part chosen, or the first for <strong>All ...</strong>), without
 converting it: <strong>Spatial</strong> (the pixel size, position and rotation the conversion writes), <strong>Source</strong> (the
 vendor metadata as read) and <strong>Model</strong> (mapped onto the imaging metadata model). <strong>Copy</strong> copies the tab shown.
+Its <strong>Settings</strong> tab sets, for that input, what the output's RO-Crate states: the <strong>License</strong>, the <strong>ISA
+record</strong> it belongs to (the URL of e.g. an assay in FAME / SEEK; a <code>fame.json</code> or <code>seek.json</code> next to the input
+is packaged in the RO-Crate either way), and an <strong>Acquisition metadata file</strong> used as well as the input's own
+metadata (where both give a value, the file's).
 3. Choose the <strong>output folder</strong> (default: <code>converted</code>, next to each input): <strong>Browse</strong> to a folder, or type a
    <strong>relative path</strong> (e.g. <code>converted</code>, or <code>.</code>) to
    write each input's output next to it: <code>C:\Data\Leica\a.lif</code> with <code>converted</code> is written to

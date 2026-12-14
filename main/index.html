@@ -635,6 +635,11 @@ Adjust the image name (<code>biomero-converter:latest</code>) as needed.</p>
   (the pixel size, position and rotation the conversion writes) or <code>all</code> (default). Combine with <code>--image_uuid</code> or
   <code>--plateid</code> for one part of the input.</li>
 <li><code>--altoutputfolder</code>: Alternative output folder (optional)</li>
+<li><code>--isa_record URL</code>: URL of the ISA record (e.g. an assay in FAME / SEEK) the output belongs to, stated in its
+  RO-Crate as the record it is part of (OME-Zarr only). A <code>fame.json</code> or <code>seek.json</code> next to the input (e.g. from
+  <code>fmi record &lt;url&gt; &lt;folder&gt;</code>) is packaged in the RO-Crate as it is, either way</li>
+<li><code>--metadata_file PATH</code>: A separate file of acquisition metadata (e.g. XML exported by the microscope software, or
+  JSON / YAML), used as well as the input's own: where both give a value, the file's</li>
 <li><code>--outputformat</code>: Output format: <code>omezarr04</code>, <code>omezarr05</code>, <code>omezarr06</code> (OME-Zarr version) or <code>ometiff</code> (default: <code>omezarr05</code>)</li>
 <li><code>--show_progress</code>: Show progress bar (flag)</li>
 <li><code>--verbose</code>: Enable verbose logging (flag)</li>
