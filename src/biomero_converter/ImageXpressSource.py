@@ -3,22 +3,30 @@
 # https://github.com/fractal-analytics-platform/fractal-uzh-converters/tree/main/src/fractal_uzh_converters/imagexpress_hcs)
 
 import csv
+from datetime import timedelta
 import glob
 import json
 import logging
 import os.path
+import re
 
 import numpy as np
 from tifffile import TiffFile, imread
 
+from biomero_converter.color_conversion import hexrgb_to_rgba
 from biomero_converter.ImageSource import ImageSource
 from biomero_converter.util import parse_datetime, redimension_data
 
 
 PROTOCOL_EXTENSION = '.mxprotocol'
+JDCE_EXTENSION = '.jdce'
 # the experiment folders MetaXpress writes, the first present used by default: the Z stacks, else the images (or their
 # projections, where it also wrote the Z stacks); montages (stitched fields) only when selected
 EXPERIMENT_FOLDERS = ('experiment_z_stack', 'experiment', 'experiment_montage')
+# protocol settings left out of the metadata: the map of selectable wells and sites (the images have their position)
+PROTOCOL_LAYOUT_KEYS = ('wellsSitesData',)
+# environment columns of the image CSV, as named in the metadata
+ENVIRONMENT_COLUMNS = {'TemperatureC': 'Temperature (C)', 'CO2': 'CO2 (%)', 'O2Level': 'O2 (%)'}
 
 
 class ImageXpressSource(ImageSource):
@@ -32,7 +40,8 @@ class ImageXpressSource(ImageSource):
         Initialize ImageXpressSource.
 
         Args:
-            uri (str): Path to the acquisition folder or its .mxprotocol file.
+            uri (str): Path to the acquisition folder, its .mxprotocol file, or the .jdce file of one of its
+                experiment folders (then that experiment is read).
             metadata (dict): Optional metadata dictionary.
             experiment (str, optional): The experiment folder to read: 'experiment_z_stack' (Z stacks),
                 'experiment' (single planes, or the projections of the Z stacks) or 'experiment_montage' (stitched
@@ -40,7 +49,10 @@ class ImageXpressSource(ImageSource):
         """
         super().__init__(uri, metadata)
         if uri.lower().endswith(PROTOCOL_EXTENSION):
-            uri = os.path.dirname(uri)
+            uri = os.path.dirname(os.path.abspath(uri))
+        elif uri.lower().endswith(JDCE_EXTENSION):
+            uri, jdce_experiment = os.path.split(os.path.dirname(os.path.abspath(uri)))
+            experiment = experiment or jdce_experiment
         self.folder = uri
         self.experiment = experiment
         self.dim_order = 'tczyx'
@@ -48,15 +60,21 @@ class ImageXpressSource(ImageSource):
     @staticmethod
     def is_imagexpress(uri):
         """
-        Check if the input is an ImageXpress HCS.ai acquisition: a .mxprotocol file or a folder holding one.
+        Check if the input is an ImageXpress HCS.ai acquisition: a .mxprotocol or .jdce file, or a folder holding
+        a .mxprotocol file or experiment folders with a .jdce file.
         """
-        if uri.lower().endswith(PROTOCOL_EXTENSION):
+        if uri.lower().endswith((PROTOCOL_EXTENSION, JDCE_EXTENSION)):
             return True
-        return os.path.isdir(uri) and len(glob.glob(os.path.join(glob.escape(uri), '*' + PROTOCOL_EXTENSION))) > 0
+        if not os.path.isdir(uri):
+            return False
+        folder = glob.escape(uri)
+        return (len(glob.glob(os.path.join(folder, '*' + PROTOCOL_EXTENSION))) > 0
+                or any(glob.glob(os.path.join(folder, experiment, '*' + JDCE_EXTENSION))
+                       for experiment in EXPERIMENT_FOLDERS))
 
     def init_metadata(self):
         self.experiment_folder = self._get_experiment_folder()
-        jdce_filenames = glob.glob(os.path.join(glob.escape(self.experiment_folder), '*.jdce'))
+        jdce_filenames = glob.glob(os.path.join(glob.escape(self.experiment_folder), '*' + JDCE_EXTENSION))
         if not jdce_filenames:
             raise ValueError(f'No .jdce file found in {self.experiment_folder}')
         with open(jdce_filenames[0], encoding='utf-8-sig') as file:
@@ -70,6 +88,7 @@ class ImageXpressSource(ImageSource):
                 records.extend(csv.DictReader(file))
         if not records:
             raise ValueError(f'No images listed in {csv_filenames}')
+        self.protocol = self._read_protocol()
         self._init_records(records)
         self._init_image_metadata()
         return self.metadata
@@ -87,17 +106,31 @@ class ImageXpressSource(ImageSource):
                 return folder
         raise ValueError(f'No experiment folder ({", ".join(EXPERIMENT_FOLDERS[:2])}) found in {self.folder}')
 
+    def _read_protocol(self):
+        """
+        Read the acquisition settings of the .mxprotocol file ({} without one).
+        """
+        filenames = sorted(glob.glob(os.path.join(glob.escape(self.folder), '*' + PROTOCOL_EXTENSION)))
+        if not filenames:
+            logging.warning(f'No {PROTOCOL_EXTENSION} file found in {self.folder}: its metadata is left out')
+            return {}
+        with open(filenames[0], encoding='utf-8-sig') as file:
+            # its other part, acquisitionEngineProtocol, is the same settings as commands for the instrument
+            return json.load(file).get('uiModel') or {}
+
     def _init_records(self, records):
         """
         Index the image files by well, field and (t, c, z), and keep the stage position of each field.
         """
         self.images = {}       # well_id: {field: {(t, c, z): filename}}
-        self.field_positions = {}   # well_id: {field: {'x', 'y', 'z'} µm}
+        self.records = {}      # well_id: {field: {(t, c, z): CSV record}}
         well_rows_cols = {}
         time_points, channels, zs = set(), set(), set()
         sizes = set()
         for record in records:
             row_index, col = int(record['Row']), int(record['Column'])
+            if row_index > 26:
+                raise ValueError(f'{self.experiment_folder}: plates of more than 26 rows are not supported')
             row = chr(ord('A') + row_index - 1)
             well_id = f'{row}{col}'
             well_rows_cols[well_id] = (row, col)
@@ -109,9 +142,7 @@ class ImageXpressSource(ImageSource):
             sizes.add((int(record['ImageSizeYPx']), int(record['ImageSizeXPx'])))
             filename = os.path.join(self.experiment_folder, record['ImageSubFolderPath'], record['ImageFileName'])
             self.images.setdefault(well_id, {}).setdefault(field, {})[(t, c, z)] = filename
-            positions = self.field_positions.setdefault(well_id, {})
-            if field not in positions:
-                positions[field] = get_record_position(record)
+            self.records.setdefault(well_id, {}).setdefault(field, {})[(t, c, z)] = record
         if len(sizes) > 1:
             raise ValueError(f'Images of different sizes in {self.experiment_folder}: {sorted(sizes)}')
 
@@ -130,11 +161,36 @@ class ImageXpressSource(ImageSource):
         missing = [well_id for well_id, fields in self.images.items() if len(fields) < len(self.fields)]
         if missing:
             logging.warning(f'Wells {missing} have fewer than {len(self.fields)} fields: their missing fields are empty')
-        first_filename = next(iter(next(iter(self.images[self.wells[0]].values())).values()))
-        with TiffFile(first_filename) as tiff:
-            page = tiff.pages.first
-            self.dtype = page.dtype
-            self.bits_per_pixel = page.bitspersample
+        nplanes = int(np.prod(self.shape[:3]))
+        npartial = sum(len(planes) < nplanes for fields in self.images.values() for planes in fields.values())
+        if npartial:
+            logging.warning(f'{npartial} field(s) have fewer than {nplanes} planes (t, c, z): '
+                            f'their missing planes are empty')
+
+        # the tags of each channel's first image: they hold the instrument's state, per channel
+        self.image_tags = {}    # channel: MetaSeries metadata
+        for well_id in self.wells:
+            for field in sorted(self.images[well_id]):
+                for (t, c, z), filename in sorted(self.images[well_id][field].items()):
+                    if c not in self.image_tags:
+                        with TiffFile(filename) as tiff:
+                            self.image_tags[c] = tiff.metaseries_metadata or {}
+                            if len(self.image_tags) == 1:
+                                self.dtype = tiff.pages.first.dtype
+                                self.bits_per_pixel = tiff.pages.first.bitspersample
+            if len(self.image_tags) == self.nchannels:
+                break
+
+        all_records = [record for fields in self.records.values() for planes in fields.values()
+                       for record in planes.values()]
+        self.environment = {}
+        for column, name in ENVIRONMENT_COLUMNS.items():
+            values = [float(record[column]) for record in all_records if record.get(column)]
+            if values:
+                self.environment[name] = {'min': min(values), 'max': max(values),
+                                          'mean': round(sum(values) / len(values), 3)}
+        times = [float(record['TimeStampSec']) for record in all_records if record.get('TimeStampSec')]
+        self.start_time, self.end_time = (min(times), max(times)) if times else (None, None)
 
     def _init_image_metadata(self):
         image_stack = self.jdce.get('ImageStack', {})
@@ -153,7 +209,12 @@ class ImageXpressSource(ImageSource):
                 self.pixel_size['z'] = z_step
 
         wavelengths = {wavelength.get('Index'): wavelength for wavelength in protocol.get('Wavelengths', [])}
+        # the protocol's settings per channel, by name (the filter name in the .jdce)
+        channel_settings = {settings.get('channelName'): settings
+                            for settings in self.protocol.get('settingsList') or []}
+        light_path = self.protocol.get('lightPathModeInfo') or {}
         self.channels = []
+        self.exposure_times = {}    # channel: exact exposure time (ms)
         for index in self.channel_indices:
             wavelength = wavelengths.get(index, {})
             emission = wavelength.get('EmissionFilter', {})
@@ -164,27 +225,85 @@ class ImageXpressSource(ImageSource):
             if emission.get('Wavelength'):
                 channel['emission_wavelength'] = emission['Wavelength']
                 channel['emission_wavelength_unit'] = emission.get('Unit', 'nm')
-            if excitation.get('Wavelength'):
+            # MetaXpress writes the emission wavelength for both: then it says nothing about the excitation
+            if excitation.get('Wavelength') and excitation['Wavelength'] != emission.get('Wavelength'):
                 channel['excitation_wavelength'] = excitation['Wavelength']
                 channel['excitation_wavelength_unit'] = excitation.get('Unit', 'nm')
+            settings = channel_settings.get(channel.get('label'), {})
+            if settings.get('displayColorHex'):
+                channel['color'] = hexrgb_to_rgba(settings['displayColorHex'])
+            mode = light_path.get('mode', '').lower()
+            if mode.startswith('confocal'):
+                # the confocal option (IXConfocal) is a spinning disk of pinholes
+                channel['acquisition_mode'] = 'SpinningDiskConfocal'
+                pinhole = re.search(r'([\d.]+)\s*[uµμ]m', light_path.get('name') or '')
+                if pinhole:
+                    channel['pinhole_size'] = float(pinhole.group(1))
+                    channel['pinhole_size_unit'] = 'µm'
+            elif mode.startswith('widefield'):
+                channel['acquisition_mode'] = 'WideField'
             self.channels.append(channel)
+            exposure = re.match(r'([\d.]+)\s*ms', str(self.image_tags.get(index, {}).get('PlaneInfo', {})
+                                                      .get('Exposure Time', '')))
+            self.exposure_times[index] = float(exposure.group(1)) if exposure else settings.get('exposureTimeMs')
 
         creation = image_stack.get('Creation', {})
         self.acquisition_datetime = None
         if creation.get('Date'):
             self.acquisition_datetime = parse_datetime(f"{creation['Date']} {creation.get('Time', '')}".strip())
 
+        # the whole plate, not only the rows and columns imaged
+        plate = protocol.get('Plate', {})
+        nrows, ncolumns = plate.get('Rows') or 0, plate.get('Columns') or 0
+        if nrows >= ord(self.rows[-1]) - ord('A') + 1 and ncolumns >= int(self.columns[-1]):
+            self.rows = [chr(ord('A') + index) for index in range(nrows)]
+            self.columns = [str(index + 1) for index in range(ncolumns)]
+
         application = image_stack.get('Application', {})
+        objective = {'Model': calibration.get('ObjectiveName')}
+        protocol_objective = self.protocol.get('objective') or {}
+        if protocol_objective.get('name') in (None, objective['Model']):
+            objective['NominalMagnification'] = protocol_objective.get('magnification')
+            objective['LensNA'] = protocol_objective.get('numericalAperture')
+        instrument = {'Objective': {key: value for key, value in objective.items() if value is not None}}
+        if self.protocol.get('cameraName'):
+            instrument['Detector'] = {'Model': self.protocol['cameraName']}
+
         self.acquisition_metadata = {'manufacturer': 'Molecular Devices'}
-        if calibration.get('ObjectiveName'):
-            self.acquisition_metadata['Instrument'] = {'Objective': {'Model': calibration['ObjectiveName']}}
+        if any(key.startswith('HCS.ai') for tags in self.image_tags.values() for key in tags.get('PlaneInfo', {})):
+            self.acquisition_metadata['model'] = 'ImageXpress HCS.ai'
+        self.acquisition_metadata['Instrument'] = instrument
         if application.get('Name'):
             self.acquisition_metadata['AcquisitionSoftware'] = {'Name': application['Name'],
                                                                 'Version': application.get('SoftwareLabel')}
-        # all of the acquisition settings, but the list of its metadata files
-        self.source_metadata = {**self.acquisition_metadata,
-                                'ImageStack': {key: value for key, value in image_stack.items()
-                                               if key != 'ImageMetadataFiles'}}
+        # all of the metadata as the files give it, but the list of metadata files and the per-plane values
+        self.acquisition_metadata['ImageStack'] = {key: value for key, value in image_stack.items()
+                                                   if key != 'ImageMetadataFiles'}
+        self.acquisition_metadata['Protocol'] = {key: value for key, value in self.protocol.items()
+                                                 if key not in PROTOCOL_LAYOUT_KEYS}
+        self.acquisition_metadata['Environment'] = self.environment
+        self.acquisition_metadata['ChannelImageTags'] = {
+            channel.get('label', str(index)): self.image_tags.get(index, {})
+            for index, channel in zip(self.channel_indices, self.channels)}
+
+        # and, for the metadata model, the image in the OME layout it maps
+        image = {'Pixels': {'Channel': [get_ome_channel(channel) for channel in self.channels]}}
+        for axis, size in self.pixel_size.items():
+            image['Pixels'][f'PhysicalSize{axis.upper()}'] = size
+            image['Pixels'][f'PhysicalSize{axis.upper()}Unit'] = 'µm'
+        if self.acquisition_datetime is not None:
+            image['AcquisitionDate'] = self.acquisition_datetime.isoformat()
+        if self.protocol.get('description'):
+            image['Description'] = self.protocol['description']
+        imaging_environment = {}
+        if 'Temperature (C)' in self.environment:
+            imaging_environment['Temperature'] = self.environment['Temperature (C)']['mean']
+            imaging_environment['TemperatureUnit'] = '°C'
+        if 'CO2 (%)' in self.environment:
+            imaging_environment['CO2Percent'] = self.environment['CO2 (%)']['mean']
+        if imaging_environment:
+            image['ImagingEnvironment'] = imaging_environment
+        self.source_metadata = {**self.acquisition_metadata, 'Image': image}
 
     def is_screen(self):
         return True
@@ -208,7 +327,27 @@ class ImageXpressSource(ImageSource):
         return self.get_field_position_um(well_id if well_id is not None else self.wells[0], self.fields[0])
 
     def get_field_position_um(self, well_id, field_id):
-        return self.field_positions.get(well_id, {}).get(int(field_id), {})
+        planes = self.records.get(well_id, {}).get(int(field_id), {})
+        # that of its first plane: the bottom of a Z stack
+        return get_record_position(planes[min(planes)]) if planes else {}
+
+    def get_plane_metadata(self, well_id=None, field_id=None):
+        well_id = well_id if well_id is not None else self.wells[0]
+        field = int(field_id) if field_id is not None else self.fields[0]
+        planes = {}
+        for (t, c, z), record in self.records.get(well_id, {}).get(field, {}).items():
+            plane = {'position': get_record_position(record)}
+            if record.get('ExposureTimeMs'):
+                exposure = float(record['ExposureTimeMs'])
+                exact = self.exposure_times.get(c)
+                # the CSV gives whole milliseconds, rounded down: the exact time where it is the same
+                if exact is not None and int(exact) == exposure:
+                    exposure = exact
+                plane['exposure_time'] = round(exposure / 1000, 9)
+            if record.get('TimeStampSec'):
+                plane['delta_t'] = round(float(record['TimeStampSec']) - self.start_time, 3)
+            planes[self.time_points.index(t), self.channel_indices.index(c), self.zs.index(z)] = plane
+        return planes
 
     def get_channels(self):
         return self.channels
@@ -242,11 +381,32 @@ class ImageXpressSource(ImageSource):
     def get_acquisition_datetime(self):
         return self.acquisition_datetime
 
+    def get_acquisition_end_datetime(self):
+        if self.acquisition_datetime is None or self.start_time is None:
+            return None
+        return self.acquisition_datetime + timedelta(seconds=self.end_time - self.start_time)
+
     def get_acquisition_metadata(self):
         return self.acquisition_metadata
 
     def get_source_metadata(self):
         return self.source_metadata
+
+
+def get_ome_channel(channel):
+    """
+    Get a channel (as get_channels() gives it) with the attribute names of OME-XML.
+    """
+    names = {'label': 'Name', 'emission_wavelength': 'EmissionWavelength',
+             'excitation_wavelength': 'ExcitationWavelength', 'acquisition_mode': 'AcquisitionMode',
+             'pinhole_size': 'PinholeSize'}
+    ome_channel = {}
+    for key, name in names.items():
+        if key in channel:
+            ome_channel[name] = channel[key]
+            if f'{key}_unit' in channel:
+                ome_channel[f'{name}Unit'] = channel[f'{key}_unit']
+    return ome_channel
 
 
 def get_record_position(record):

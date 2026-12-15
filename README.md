@@ -14,8 +14,9 @@ This tool can be used as biomero plugin, Docker container, stand-alone command l
   - (OME-) Tiff
   - Thermo Fisher tiff files
   - ImageXpress Pico
-  - ImageXpress HCS.ai (MetaXpress Acquire): an acquisition folder or its .mxprotocol file
+  - ImageXpress HCS.ai (MetaXpress Acquire): an acquisition folder, its .mxprotocol file or a .jdce file
     - wells, fields (each at its stage position), channels, Z stacks and time points
+    - all acquisition metadata: settings, instrument state, and exposure, time and position per plane
     - the Z stacks by default, or the single planes / projections or the montages (`experiment`)
   - Molecular Devices
   - CellReporterXpress experiment

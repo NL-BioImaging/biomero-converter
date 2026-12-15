@@ -82,7 +82,7 @@ conversion thread and call the message handler directly.
 
 ## In progress
 
-### ImageXpress HCS.ai plates (`ImageXpressSource`, branch `feature/imagexpress-source`)
+### ImageXpress HCS.ai plates (`ImageXpressSource`, branch `feature/imagexpress-jdce-source`)
 
 Goal: convert Molecular Devices ImageXpress HCS.ai (MetaXpress Acquire) acquisitions to OME-Zarr / OME-TIFF plates.
 The layout follows fractal-uzh-converters (`imagexpress_hcs`, BSD-3); its code is not a dependency (private module,
@@ -99,8 +99,15 @@ Done (on the branch):
 - Tests: Zenodo 19694932 (`hcs-ai_minimal`): 2 wells x 4 fields x 4 t x 2 c x 4 z, stack + MIP, MIP only, and a
   montage acquisition round-trip in all four output formats; `experiment_montage` round-trips by hand.
 
+- All metadata: `.mxprotocol` settings (objective NA / magnification, light path, channel colours,
+  exposures), the TIFF tags of each channel's first image, per-plane exposure / time / stage position (OME-XML `Plane`)
+  and the environment (temperature, CO2, O2) from the CSV; a `.jdce` file as input.
+  Left out: `acquisitionEngineProtocol` (the same settings as instrument commands), the well / site selection map,
+  the CSV's intensity statistics and UUIDs, `autofocus/` logs. The CSV rounds exposures down to whole ms: the exact
+  ones come from the TIFF tags. The `.jdce` gives the emission wavelength as excitation too: not written as such.
+- The OME-XML map annotation is linked to its plate / image (all sources; before, nothing referred to it).
+
 Still to do:
-- Channel colours: the `.jdce` gives none (fractal derives them from the excitation wavelength).
 - Classic ImageXpress / MetaXpress exports (`.HTD` + `*_A01_s1_w1.TIF`) are a different layout, not covered.
 - The rest of the Zenodo set (`hcs-ai_all-datasets.zip`, 611 MB: time-point mixes, single-plane, FOV 576x288) is
   untested.

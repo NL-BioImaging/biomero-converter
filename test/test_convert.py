@@ -36,7 +36,11 @@ class TestConvert:
                  'test_data.mxprotocol',
                  'imagexpress/hcs-ai_minimal/1w1s1t2c4z_binning4x4_MIP-only/test_data_20260302_141908',
                  'imagexpress/hcs-ai_minimal/1w4s1t1c4z_binning4x4_tiled-L_montage-stitch-zstack/'
-                 'test_data_20260316_145602']
+                 'test_data_20260316_145602',
+                 # an experiment by its .jdce file: the montage
+                 'imagexpress/hcs-ai_minimal/1w4s1t1c4z_binning4x4_tiled-L_montage-stitch-zstack/'
+                 'test_data_20260316_145602/experiment_montage/'
+                 '1w4s1t1c4z_binning4x4_tiled-L_montage-stitch-zstack_montage.jdce']
 
     # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
     input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename
@@ -463,3 +467,96 @@ def test_imagexpress_record_position():
     assert get_record_position(record) == {'x': 50027.34, 'y': 28554.66, 'z': 18443.08}
     record = {'PositionXUm': '', 'PositionYUm': '', 'FieldOffsetPointX': '-372.67', 'FieldOffsetPointY': '-745.34'}
     assert get_record_position(record) == {'x': -372.67, 'y': -745.34}
+
+
+def create_imagexpress(folder):
+    # a small acquisition: 2 wells (the second without its last plane), 1 field, 2 channels, 2 z
+    import csv
+    import tifffile
+    experiment = folder / 'experiment_z_stack'
+    experiment.mkdir(parents=True)
+    records = []
+    for well, column in enumerate((5, 6)):
+        for c, (name, exposure) in enumerate((('DAPI', 10.2), ('FITC', 4.9))):
+            for z in range(2):
+                if (well, c, z) == (1, 1, 1):
+                    continue
+                filename = f'C0{column}_w{c}_z{z}.tif'
+                description = (f'<MetaData><PlaneInfo><custom-prop id="Exposure Time" type="string" '
+                               f'value="{exposure} ms"/><custom-prop id="HCS.ai Tube Lens" type="string" value="1X"/>'
+                               f'</PlaneInfo></MetaData>')
+                tifffile.imwrite(experiment / filename, np.full((16, 16), 1 + z + 10 * c, dtype=np.uint16),
+                                 description=description, software='MetaSeries', metadata=None)
+                records.append({'Row': 3, 'Column': column, 'Field': 0, 'Wavelength': c, 'Timepoint': 0, 'ZIndex': z,
+                                'ImageSizeXPx': 16, 'ImageSizeYPx': 16, 'ImageSubFolderPath': '',
+                                'ImageFileName': filename, 'TimeStampSec': 1000 + len(records),
+                                'ExposureTimeMs': int(exposure), 'PositionXUm': 100 * column, 'PositionYUm': 50,
+                                'PositionZUm': 7 + 4 * z, 'TemperatureC': 23 + z, 'CO2': 5, 'O2Level': 20})
+    with open(experiment / 'image_metadata_1.csv', 'w', newline='') as file:
+        writer = csv.DictWriter(file, records[0])
+        writer.writeheader()
+        writer.writerows(records)
+
+    def wavelength(index, name, value):
+        optical_filter = {'Name': name, 'Wavelength': value, 'Unit': 'nm'}
+        return {'Index': index, 'EmissionFilter': optical_filter, 'ExcitationFilter': optical_filter}
+
+    jdce = {'ImageStack': {
+        'Creation': {'Date': '2026-03-02', 'Time': '14:34:58'},
+        'AutoLeadAcquisitionProtocol': {
+            'ObjectiveCalibration': {'ObjectiveName': '20X', 'PixelWidth': 1.5, 'PixelHeight': 1.5},
+            'Plate': {'Rows': 8, 'Columns': 12},
+            'PlateMap': {'ZDimensionParameters': {'Step': 4.0}},
+            'Wavelengths': [wavelength(0, 'DAPI', 440), wavelength(1, 'FITC', 520)]}}}
+    protocol = {'uiModel': {
+        'objective': {'name': '20X', 'magnification': 20.0, 'numericalAperture': 0.8},
+        'lightPathModeInfo': {'mode': 'confocal1', 'name': '60 um Pinhole'},
+        'settingsList': [{'channelName': 'DAPI', 'displayColorHex': '#0000ff', 'powerPercentage': 85},
+                         {'channelName': 'FITC', 'displayColorHex': '#00ff00'}]}}
+    (experiment / 'plate_z_stack.jdce').write_text(json.dumps(jdce))
+    (folder / 'plate.mxprotocol').write_text(json.dumps(protocol))
+    return experiment / 'plate_z_stack.jdce'
+
+
+def test_imagexpress_metadata(tmp_path, caplog):
+    jdce_filename = create_imagexpress(tmp_path / 'acquisition')
+    source = create_source(str(jdce_filename))
+    with caplog.at_level(logging.WARNING):
+        source.init_metadata()
+    assert '1 field(s) have fewer than 4 planes' in caplog.text
+    assert source.experiment == 'experiment_z_stack'
+    assert source.get_name() == 'acquisition'
+    assert source.get_wells() == ['C5', 'C6']
+    assert (len(source.get_rows()), len(source.get_columns())) == (8, 12)
+    assert not source.get_data('tczyx', well_id='C6', field_id=0)[0, 1, 1].any()
+
+    channel = source.get_channels()[0]
+    assert channel['color'] == [0, 0, 1, 1]
+    assert channel['pinhole_size'] == 60
+    assert 'excitation_wavelength' not in channel       # the .jdce only repeats the emission wavelength
+    plane = source.get_plane_metadata('C5', 0)[0, 1, 1]
+    # the exact exposure time of the TIFF tags, which the CSV rounds down
+    assert plane == {'exposure_time': 0.0049, 'delta_t': 3, 'position': {'x': 500, 'y': 50, 'z': 11}}
+    assert (source.get_acquisition_end_datetime() - source.get_acquisition_datetime()).total_seconds() == 6
+    assert source.get_model_metadata()['Objective']['LensNA'] == 0.8
+
+
+def test_imagexpress_metadata_in_ome_xml(tmp_path):
+    from ome_types import from_xml
+    jdce_filename = create_imagexpress(tmp_path / 'acquisition')
+    _convert(str(jdce_filename), tmp_path / 'output', output_format='ometiff')
+    ome = from_xml(next((tmp_path / 'output').glob('*.companion.ome')))
+    plate = ome.plates[0]
+    assert (plate.rows, plate.columns) == (8, 12)
+    assert [len(image.pixels.planes) for image in ome.images] == [4, 3]
+    assert ome.images[1].pixels.planes[0].exposure_time == 0.0102
+    assert ome.images[1].pixels.planes[0].position_x == 600
+    objective = ome.instruments[0].objectives[0]
+    assert (objective.model, objective.nominal_magnification, objective.lens_na) == ('20X', 20, 0.8)
+    # all settings as key-value pairs, linked to the plate
+    annotation = ome.structured_annotations[0]
+    assert [ref.id for ref in plate.annotation_refs] == [annotation.id]
+    values = {item.k: item.value for item in annotation.value.ms}
+    assert values['Protocol:settingsList:0:powerPercentage'] == '85'
+    assert values['Environment:Temperature (C):max'] == '24.0'
+    assert values['ChannelImageTags:DAPI:PlaneInfo:HCS.ai Tube Lens'] == '1X'

@@ -82,7 +82,7 @@ def _create_source(filename, **kwargs):
 
 def is_imagexpress(filename):
     """
-    Check if the input is an ImageXpress HCS.ai acquisition: its .mxprotocol file or the folder holding it.
+    Check if the input is an ImageXpress HCS.ai acquisition: its .mxprotocol file, a .jdce file or the acquisition folder.
     """
     from biomero_converter.ImageXpressSource import ImageXpressSource
     return ImageXpressSource.is_imagexpress(filename)
@@ -152,7 +152,7 @@ def get_selections(filename):
                 for name, kwargs in LeicaSource.get_images(filename)]
     if input_ext == '.icarch':
         return [(f'Plate {plate_id}', {'plate_id': plate_id}) for plate_id in get_incucyte_plates(filename)]
-    if input_ext in ('.db', '.isyntax', '.mrxs', '.mxprotocol') or '.zar' in input_ext or '.tif' in input_ext \
+    if input_ext in ('.db', '.isyntax', '.mrxs', '.mxprotocol', '.jdce') or '.zar' in input_ext or '.tif' in input_ext \
             or input_ext in ('.ome', '.xml') or is_imagexpress(filename):
         # single image or plate (same order as create_source, so OME-Zarr folders are not searched for DICOM)
         return []

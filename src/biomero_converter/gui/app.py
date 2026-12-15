@@ -33,9 +33,9 @@ DEFAULT_FORMAT_LABEL = next(label for label, output_format in OUTPUT_FORMATS.ite
 # file dialog filters: tuples of patterns work on Windows, macOS and Linux
 INPUT_FILETYPES = [
     ('Supported files', ('*.lif', '*.lof', '*.lifext', '*.xlif', '*.xlcf', '*.xlef', '*.icarch', '*.isyntax',
-                         '*.mrxs', '*.db', '*.dcm', '*.dicom', '*.tif', '*.tiff', '*.ome', '*.xml', '*.mxprotocol')),
+                         '*.mrxs', '*.db', '*.dcm', '*.dicom', '*.tif', '*.tiff', '*.ome', '*.xml', '*.mxprotocol', '*.jdce')),
     ('Leica', ('*.lif', '*.lof', '*.lifext', '*.xlif', '*.xlcf', '*.xlef')),
-    ('ImageXpress HCS.ai', ('*.mxprotocol',)),
+    ('ImageXpress HCS.ai', ('*.mxprotocol', '*.jdce')),
     ('Incucyte archive', ('*.icarch',)),
     ('Whole slide (iSyntax, MIRAX)', ('*.isyntax', '*.mrxs')),
     ('Image database', ('*.db',)),
