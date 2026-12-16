@@ -497,3 +497,30 @@ def test_nd2_channel_color():
     from biomero_converter.Nd2Source import bgr_to_rgba
     assert bgr_to_rgba(0xFF0000) == [0, 0, 1, 1]
     assert bgr_to_rgba(0x00FF00) == [0, 1, 0, 1]
+
+
+def single_channel_ome_xml():
+    return ('<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06"><Image ID="Image:0">'
+            '<Pixels ID="Pixels:0" DimensionOrder="XYZCT" Type="uint16" SizeX="32" SizeY="32" SizeZ="1" SizeC="1" SizeT="1">'
+            '<Channel ID="Channel:0" Name="SIM3_488" SamplesPerPixel="1" EmissionWavelength="520" EmissionWavelengthUnit="nm"/>'
+            '<TiffData/></Pixels></Image></OME>')
+
+
+def test_single_channel_ome_metadata():
+    # the metadata model maps wavelengths onto a list of channels: a single channel has to be one too
+    from imaging_metadata_converter import convert_metadata
+    from biomero_converter.ome_tiff_util import metadata_to_dict
+    from biomero_converter.util import list_ome_channels
+    model = convert_metadata(list_ome_channels(metadata_to_dict(single_channel_ome_xml())))
+    assert model['Pixels']['Channel'][0]['Fluorophore']['EmissionWavelength'] == 520
+
+
+def test_convert_single_channel_ome_tiff(tmp_path):
+    import tifffile
+    filename = str(tmp_path / 'single.ome.tiff')
+    data = np.arange(32 * 32, dtype=np.uint16).reshape(32, 32)
+    tifffile.imwrite(filename, data, description=single_channel_ome_xml(), metadata=None)
+    result = json.loads(_convert(filename, tmp_path / 'out', output_format='omezarr05'))[0]
+    target = create_source(result['full_path'])
+    target.init_metadata()
+    assert np.array_equal(np.asarray(target.get_data('yx')), data)
