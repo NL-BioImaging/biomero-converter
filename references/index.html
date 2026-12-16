@@ -28692,9 +28692,7 @@ to discover all plates in the archive.</p>
 <span class="normal">822</span>
 <span class="normal">823</span>
 <span class="normal">824</span>
-<span class="normal">825</span>
-<span class="normal">826</span>
-<span class="normal">827</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">IncucyteSource</span><span class="p">(</span><span class="n">ImageSource</span><span class="p">):</span>
+<span class="normal">825</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">IncucyteSource</span><span class="p">(</span><span class="n">ImageSource</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    ImageSource implementation for Incucyte data</span>
 
@@ -29425,7 +29423,8 @@ to discover all plates in the archive.</p>
         <span class="k">return</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_acquisition_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="c1"># the instrument from Diag.log, the plate's imaging settings and the first scan's Acq.xml (exposure per channel)</span>
+        <span class="c1"># the instrument and magnification from Diag.log, and the first scan's Acq.xml (exposure per channel); not</span>
+        <span class="c1"># Diag.log's lamp AcqTime (not the exposure Acq.xml gives) or n-well (counted over the whole log)</span>
         <span class="n">acquisition_metadata</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'manufacturer'</span><span class="p">:</span> <span class="s1">'Sartorius'</span><span class="p">}</span>
         <span class="n">diag_metadata</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diag_metadata</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'version'</span><span class="p">,</span> <span class="s1">'cameraname'</span><span class="p">]:</span>
@@ -29434,9 +29433,6 @@ to discover all plates in the archive.</p>
         <span class="n">magnification</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_image_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'magnification'</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">magnification</span><span class="p">:</span>
             <span class="n">acquisition_metadata</span><span class="p">[</span><span class="s1">'magnification'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">magnification</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'x'</span><span class="p">))</span>
-        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'exposure_times_ms'</span><span class="p">,</span> <span class="s1">'nwell_plate'</span><span class="p">]:</span>
-            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_image_info</span><span class="p">:</span>
-                <span class="n">acquisition_metadata</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_image_info</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
         <span class="n">timepoints</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'timepoints'</span><span class="p">,</span> <span class="p">[])</span>
         <span class="n">acq_xml_path</span> <span class="o">=</span> <span class="n">timepoints</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'path'</span><span class="p">]</span> <span class="o">/</span> <span class="s1">'Acq.xml'</span> <span class="k">if</span> <span class="n">timepoints</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">acq_xml_path</span> <span class="ow">and</span> <span class="n">acq_xml_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -29784,9 +29780,9 @@ to discover all plates in the archive.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/IncucyteSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">825</span>
-<span class="normal">826</span>
-<span class="normal">827</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">823</span>
+<span class="normal">824</span>
+<span class="normal">825</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Clean up resources"""</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_file_cache</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
@@ -29954,10 +29950,9 @@ to discover all plates in the archive.</p>
 <span class="normal">758</span>
 <span class="normal">759</span>
 <span class="normal">760</span>
-<span class="normal">761</span>
-<span class="normal">762</span>
-<span class="normal">763</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_acquisition_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-    <span class="c1"># the instrument from Diag.log, the plate's imaging settings and the first scan's Acq.xml (exposure per channel)</span>
+<span class="normal">761</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_acquisition_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="c1"># the instrument and magnification from Diag.log, and the first scan's Acq.xml (exposure per channel); not</span>
+    <span class="c1"># Diag.log's lamp AcqTime (not the exposure Acq.xml gives) or n-well (counted over the whole log)</span>
     <span class="n">acquisition_metadata</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'manufacturer'</span><span class="p">:</span> <span class="s1">'Sartorius'</span><span class="p">}</span>
     <span class="n">diag_metadata</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diag_metadata</span> <span class="ow">or</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'version'</span><span class="p">,</span> <span class="s1">'cameraname'</span><span class="p">]:</span>
@@ -29966,9 +29961,6 @@ to discover all plates in the archive.</p>
     <span class="n">magnification</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_image_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'magnification'</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">magnification</span><span class="p">:</span>
         <span class="n">acquisition_metadata</span><span class="p">[</span><span class="s1">'magnification'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">magnification</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'x'</span><span class="p">))</span>
-    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'exposure_times_ms'</span><span class="p">,</span> <span class="s1">'nwell_plate'</span><span class="p">]:</span>
-        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_image_info</span><span class="p">:</span>
-            <span class="n">acquisition_metadata</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_image_info</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
     <span class="n">timepoints</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'timepoints'</span><span class="p">,</span> <span class="p">[])</span>
     <span class="n">acq_xml_path</span> <span class="o">=</span> <span class="n">timepoints</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'path'</span><span class="p">]</span> <span class="o">/</span> <span class="s1">'Acq.xml'</span> <span class="k">if</span> <span class="n">timepoints</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">acq_xml_path</span> <span class="ow">and</span> <span class="n">acq_xml_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -30449,8 +30441,8 @@ to discover all plates in the archive.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/IncucyteSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">765</span>
-<span class="normal">766</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_significant_bits</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">763</span>
+<span class="normal">764</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_significant_bits</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bits_per_pixel"</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -30495,8 +30487,8 @@ to discover all plates in the archive.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/IncucyteSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">768</span>
-<span class="normal">769</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_total_data_size</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">766</span>
+<span class="normal">767</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_total_data_size</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_data_size"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -30648,12 +30640,12 @@ Incucyte data stores channels separately, not as RGB.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/IncucyteSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">818</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">816</span>
+<span class="normal">817</span>
+<span class="normal">818</span>
 <span class="normal">819</span>
 <span class="normal">820</span>
-<span class="normal">821</span>
-<span class="normal">822</span>
-<span class="normal">823</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_rgb</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">821</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_rgb</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Check if the source is a RGB(A) image.</span>
 <span class="sd">    Incucyte data stores channels separately, not as RGB.</span>
@@ -30704,7 +30696,9 @@ Incucyte data stores channels separately, not as RGB.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/IncucyteSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">793</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">791</span>
+<span class="normal">792</span>
+<span class="normal">793</span>
 <span class="normal">794</span>
 <span class="normal">795</span>
 <span class="normal">796</span>
@@ -30725,9 +30719,7 @@ Incucyte data stores channels separately, not as RGB.</p>
 <span class="normal">811</span>
 <span class="normal">812</span>
 <span class="normal">813</span>
-<span class="normal">814</span>
-<span class="normal">815</span>
-<span class="normal">816</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_timepoint_well_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">814</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_timepoint_well_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Print timepoint vs well matrix"""</span>
     <span class="n">s</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">timepoints</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timepoints"</span><span class="p">,</span> <span class="p">[])</span>
@@ -30773,7 +30765,9 @@ Incucyte data stores channels separately, not as RGB.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/biomero_converter/IncucyteSource.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">771</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">769</span>
+<span class="normal">770</span>
+<span class="normal">771</span>
 <span class="normal">772</span>
 <span class="normal">773</span>
 <span class="normal">774</span>
@@ -30791,9 +30785,7 @@ Incucyte data stores channels separately, not as RGB.</p>
 <span class="normal">786</span>
 <span class="normal">787</span>
 <span class="normal">788</span>
-<span class="normal">789</span>
-<span class="normal">790</span>
-<span class="normal">791</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_well_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="normal">789</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_well_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Print a visual representation of the plate layout"""</span>
     <span class="n">s</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">well_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"well_info"</span><span class="p">,</span> <span class="p">{})</span>
