@@ -164,6 +164,14 @@ class IncucyteSource(ImageSource):
                     'experiments': experiments,
                 }
 
+                # the instrument, for the acquisition metadata
+                for key, pattern in [('model', r'^Model:\s*(.+)$'),
+                                     ('version', r'^IncuCyte Controller Version:\s*(.+)$'),
+                                     ('cameraname', r'^Camera Model Name:\s*(.+)$')]:
+                    match = re.search(pattern, content, re.MULTILINE)
+                    if match:
+                        results[key] = match.group(1).strip()
+
                 nwell_raw = re.findall(r'(\d+)-well', content)
                 if nwell_raw:
                     results['nwell_plate'] = int(Counter(nwell_raw).most_common(1)[0][0])
@@ -443,10 +451,11 @@ class IncucyteSource(ImageSource):
         magnification = None
         exposure_time = None
         nwell_plate = None
-        
+        self.diag_metadata = None
+
         if self.plate_id:
             # Try to get calibrated pixel size from Diag.log
-            diag_metadata = self._find_and_parse_diag_log()
+            diag_metadata = self.diag_metadata = self._find_and_parse_diag_log()
             if diag_metadata and 'experiments' in diag_metadata:
                 exp_info = diag_metadata['experiments'].get(self.plate_id)
                 if exp_info:
@@ -733,6 +742,25 @@ class IncucyteSource(ImageSource):
         if timepoints and timepoints[-1]["datetime"]:
             return timepoints[-1]["datetime"]
         return None
+
+    def get_acquisition_metadata(self):
+        # the instrument from Diag.log, the plate's imaging settings and the first scan's Acq.xml (exposure per channel)
+        acquisition_metadata = {'manufacturer': 'Sartorius'}
+        diag_metadata = self.diag_metadata or {}
+        for key in ['model', 'version', 'cameraname']:
+            if key in diag_metadata:
+                acquisition_metadata[key] = diag_metadata[key]
+        magnification = self.sample_image_info.get('magnification')
+        if magnification:
+            acquisition_metadata['magnification'] = float(magnification.rstrip('x'))
+        for key in ['exposure_times_ms', 'nwell_plate']:
+            if key in self.sample_image_info:
+                acquisition_metadata[key] = self.sample_image_info[key]
+        timepoints = self.metadata.get('timepoints', [])
+        acq_xml_path = timepoints[0]['path'] / 'Acq.xml' if timepoints else None
+        if acq_xml_path and acq_xml_path.exists():
+            acquisition_metadata.update(tifffile.xml2dict(acq_xml_path.read_text(errors='ignore')))
+        return acquisition_metadata
 
     def get_significant_bits(self):
         return self.metadata.get("bits_per_pixel")
