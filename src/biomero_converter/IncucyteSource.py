@@ -744,7 +744,8 @@ class IncucyteSource(ImageSource):
         return None
 
     def get_acquisition_metadata(self):
-        # the instrument from Diag.log, the plate's imaging settings and the first scan's Acq.xml (exposure per channel)
+        # the instrument and magnification from Diag.log, and the first scan's Acq.xml (exposure per channel); not
+        # Diag.log's lamp AcqTime (not the exposure Acq.xml gives) or n-well (counted over the whole log)
         acquisition_metadata = {'manufacturer': 'Sartorius'}
         diag_metadata = self.diag_metadata or {}
         for key in ['model', 'version', 'cameraname']:
@@ -753,9 +754,6 @@ class IncucyteSource(ImageSource):
         magnification = self.sample_image_info.get('magnification')
         if magnification:
             acquisition_metadata['magnification'] = float(magnification.rstrip('x'))
-        for key in ['exposure_times_ms', 'nwell_plate']:
-            if key in self.sample_image_info:
-                acquisition_metadata[key] = self.sample_image_info[key]
         timepoints = self.metadata.get('timepoints', [])
         acq_xml_path = timepoints[0]['path'] / 'Acq.xml' if timepoints else None
         if acq_xml_path and acq_xml_path.exists():
