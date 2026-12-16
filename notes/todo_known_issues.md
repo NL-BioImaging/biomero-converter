@@ -106,11 +106,14 @@ Done (on the branch):
   the CSV's intensity statistics and UUIDs, `autofocus/` logs. The CSV rounds exposures down to whole ms: the exact
   ones come from the TIFF tags. The `.jdce` gives the emission wavelength as excitation too: not written as such.
 - The OME-XML map annotation is linked to its plate / image (all sources; before, nothing referred to it).
+- More example files (in `test_convert.py`, under `imagexpress/` in the test data): all 30 acquisitions of
+  `hcs-ai_all-datasets`, the Bio-Formats "Converted" plates (https://downloads.openmicroscopy.org/images/JDCE/, from
+  an IN Cell Analyzer: one folder, no `.mxprotocol`, `ImageMetadata_1.csv`, image sizes 0) and the bioio-imagexpress
+  test resources (their TIFFs are cropped, but the CSV gives the full size: the TIFF's is used). Montages of different
+  sizes are filled up with zeros to the largest. Not tested: the Bio-Formats "Acquisition" plate (13 GB).
 
 Still to do:
 - Classic ImageXpress / MetaXpress exports (`.HTD` + `*_A01_s1_w1.TIF`) are a different layout, not covered.
-- The rest of the Zenodo set (`hcs-ai_all-datasets.zip`, 611 MB: time-point mixes, single-plane, FOV 576x288) is
-  untested.
 - Merging with the ND2 branch: both add a source to `helper.py` (create_source, get_selections), `README.md` and the
   docs; expect small conflicts there.
 

@@ -40,7 +40,26 @@ class TestConvert:
                  # an experiment by its .jdce file: the montage
                  'imagexpress/hcs-ai_minimal/1w4s1t1c4z_binning4x4_tiled-L_montage-stitch-zstack/'
                  'test_data_20260316_145602/experiment_montage/'
-                 '1w4s1t1c4z_binning4x4_tiled-L_montage-stitch-zstack_montage.jdce']
+                 '1w4s1t1c4z_binning4x4_tiled-L_montage-stitch-zstack_montage.jdce',
+                 # the other cases of its hcs-ai_all-datasets: images that are not square, a channel of the first time
+                 # point only, a cancelled acquisition, wells of unequal fields, and montages of different sizes
+                 'imagexpress/hcs-ai_all-datasets/02_montage/1w4s1t1c1z_binning4x4_tiled-L_FOV576x288/'
+                 'test_data_20260302_140409',
+                 'imagexpress/hcs-ai_all-datasets/04_time/1w1s3t2c1z_binning4x4_mix_ever-timepoint_1st-timepoint/'
+                 'test_data_20260302_143109',
+                 'imagexpress/hcs-ai_all-datasets/04_time/2w4s3t2c4z_binning4x4_cancelled-acq/'
+                 'test_data_20260302_143646',
+                 'imagexpress/hcs-ai_all-datasets/05_regions/2wXs1t1c1z_binning4x4_different-rgns-per-well/'
+                 'test_data_20260302_150526',
+                 'imagexpress/hcs-ai_all-datasets/05_regions/1wXs1t1c1z_binning4x4_2regions-stitch/'
+                 'test_data_20260302_150736/experiment_montage',
+                 # single experiment folders (https://github.com/bioio-devs/bioio-imagexpress, its test resources)
+                 'imagexpress/bioio/experiment_minimal',
+                 'imagexpress/bioio/experiment_z_stack',
+                 # plates converted from an IN Cell Analyzer, the Bio-Formats examples
+                 # (https://downloads.openmicroscopy.org/images/JDCE/molecular-devices/Converted)
+                 'imagexpress/ome/mini-actin_confocal_CDE',
+                 'imagexpress/ome/5z5t_multiwell']
 
     # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
     input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename
@@ -560,3 +579,64 @@ def test_imagexpress_metadata_in_ome_xml(tmp_path):
     assert values['Protocol:settingsList:0:powerPercentage'] == '85'
     assert values['Environment:Temperature (C):max'] == '24.0'
     assert values['ChannelImageTags:DAPI:PlaneInfo:HCS.ai Tube Lens'] == '1X'
+
+
+def test_imagexpress_single_folder(tmp_path):
+    # a plate converted from an IN Cell Analyzer: one folder, no .mxprotocol, other file names, no image sizes in the
+    # CSV and wavelengths as text (as https://downloads.openmicroscopy.org/images/JDCE/molecular-devices/Converted)
+    from biomero_converter.helper import is_imagexpress
+    jdce_filename = create_imagexpress(tmp_path / 'acquisition')
+    folder = jdce_filename.parent.rename(tmp_path / 'mini-actin')
+    jdce = json.loads((folder / jdce_filename.name).read_text())
+    (folder / jdce_filename.name).unlink()
+    jdce['ImageStack'].update(Application={'Name': 'IN Cell Analyzer 6500'}, ImageMetadataFiles=['ImageMetadata_1.csv'])
+    for wavelength in jdce['ImageStack']['AutoLeadAcquisitionProtocol']['Wavelengths']:
+        wavelength['ExcitationFilter'] = {'Name': '405', 'Wavelength': '405', 'Unit': 'nm'}
+        wavelength['EmissionFilter'] = {'Name': 'Blue', 'Wavelength': '455', 'Unit': 'nm'}
+    (folder / 'mini-actin.JDCE').write_text(json.dumps(jdce))
+    csv_text = (folder / 'image_metadata_1.csv').read_text()
+    (folder / 'image_metadata_1.csv').unlink()
+    (folder / 'ImageMetadata_1.csv').write_text(csv_text.replace(',16,16,', ',0,0,'))
+    for path in folder.glob('*.tif'):
+        data = np.full((16, 16), 5, dtype=np.uint16)
+        import tifffile
+        tifffile.imwrite(path, data, metadata=None)
+
+    for uri in (folder, folder / 'mini-actin.JDCE'):
+        assert is_imagexpress(str(uri))
+        source = create_source(str(uri))
+        source.init_metadata()
+        assert source.get_name() == 'mini-actin'
+        assert source.get_shape() == (1, 2, 2, 16, 16)
+        assert (source.get_data('tczyx', well_id='C5', field_id=0) == 5).all()
+        channel = source.get_channels()[0]
+        assert (channel['excitation_wavelength'], channel['emission_wavelength']) == (405, 455)
+        assert source.get_acquisition_metadata()['manufacturer'] == 'GE Healthcare'
+        assert source.get_acquisition_metadata()['model'] == 'IN Cell Analyzer 6500'
+
+
+def test_imagexpress_experiment_folder_as_input(tmp_path):
+    jdce_filename = create_imagexpress(tmp_path / 'acquisition')
+    source = create_source(str(jdce_filename.parent))
+    source.init_metadata()
+    assert (source.get_name(), source.experiment) == ('acquisition', 'experiment_z_stack')
+    assert source.protocol
+
+
+def test_imagexpress_images_of_different_sizes(tmp_path, caplog):
+    # stitched montages differ in size by well: the smaller ones filled up with zeros
+    import tifffile
+    jdce_filename = create_imagexpress(tmp_path / 'acquisition')
+    folder = jdce_filename.parent
+    lines = (folder / 'image_metadata_1.csv').read_text().splitlines()
+    (folder / 'image_metadata_1.csv').write_text(
+        '\n'.join(line.replace(',16,16,', ',14,12,') if ',C06_' in line else line for line in lines))
+    for path in folder.glob('C06_*.tif'):
+        tifffile.imwrite(path, np.full((12, 14), 9, dtype=np.uint16), metadata=None)
+    source = create_source(str(jdce_filename))
+    with caplog.at_level(logging.WARNING):
+        source.init_metadata()
+    assert 'different sizes' in caplog.text
+    assert source.get_shape()[-2:] == (16, 16)
+    plane = source.get_data('tczyx', well_id='C6', field_id=0)[0, 0, 0]
+    assert (plane[:12, :14] == 9).all() and plane.sum() == 9 * 12 * 14

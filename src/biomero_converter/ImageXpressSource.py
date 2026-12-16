@@ -4,7 +4,6 @@
 
 import csv
 from datetime import timedelta
-import glob
 import json
 import logging
 import os.path
@@ -34,14 +33,15 @@ class ImageXpressSource(ImageSource):
     Loads image and metadata from a Molecular Devices ImageXpress HCS.ai acquisition: a folder holding a
     .mxprotocol file and its experiment folders, each with a .jdce file (the acquisition settings), a CSV of its
     image files (well, field, channel, z, time point, stage position) and the TIFF files themselves.
+    Also a single folder holding these without a .mxprotocol file, as IN Cell Analyzer plates are converted to.
     """
     def __init__(self, uri, metadata={}, experiment=None):
         """
         Initialize ImageXpressSource.
 
         Args:
-            uri (str): Path to the acquisition folder, its .mxprotocol file, or the .jdce file of one of its
-                experiment folders (then that experiment is read).
+            uri (str): Path to the acquisition folder, its .mxprotocol file, or one of its experiment folders or
+                the .jdce file in it (then that experiment is read).
             metadata (dict): Optional metadata dictionary.
             experiment (str, optional): The experiment folder to read: 'experiment_z_stack' (Z stacks),
                 'experiment' (single planes, or the projections of the Z stacks) or 'experiment_montage' (stitched
@@ -51,8 +51,13 @@ class ImageXpressSource(ImageSource):
         if uri.lower().endswith(PROTOCOL_EXTENSION):
             uri = os.path.dirname(os.path.abspath(uri))
         elif uri.lower().endswith(JDCE_EXTENSION):
-            uri, jdce_experiment = os.path.split(os.path.dirname(os.path.abspath(uri)))
-            experiment = experiment or jdce_experiment
+            uri = os.path.dirname(os.path.abspath(uri))
+        if find_files(uri, JDCE_EXTENSION):
+            # the folder of a .jdce file: an experiment folder of an acquisition, else all there is
+            parent, name = os.path.split(os.path.abspath(uri))
+            if name in EXPERIMENT_FOLDERS:
+                uri = parent
+                experiment = experiment or name
         self.folder = uri
         self.experiment = experiment
         self.dim_order = 'tczyx'
@@ -61,27 +66,31 @@ class ImageXpressSource(ImageSource):
     def is_imagexpress(uri):
         """
         Check if the input is an ImageXpress HCS.ai acquisition: a .mxprotocol or .jdce file, or a folder holding
-        a .mxprotocol file or experiment folders with a .jdce file.
+        one, or experiment folders with a .jdce file.
         """
         if uri.lower().endswith((PROTOCOL_EXTENSION, JDCE_EXTENSION)):
             return True
         if not os.path.isdir(uri):
             return False
-        folder = glob.escape(uri)
-        return (len(glob.glob(os.path.join(folder, '*' + PROTOCOL_EXTENSION))) > 0
-                or any(glob.glob(os.path.join(folder, experiment, '*' + JDCE_EXTENSION))
+        return (len(find_files(uri, PROTOCOL_EXTENSION)) > 0 or len(find_files(uri, JDCE_EXTENSION)) > 0
+                or any(find_files(os.path.join(uri, experiment), JDCE_EXTENSION)
                        for experiment in EXPERIMENT_FOLDERS))
 
     def init_metadata(self):
         self.experiment_folder = self._get_experiment_folder()
-        jdce_filenames = glob.glob(os.path.join(glob.escape(self.experiment_folder), '*' + JDCE_EXTENSION))
+        jdce_filenames = find_files(self.experiment_folder, JDCE_EXTENSION)
         if not jdce_filenames:
             raise ValueError(f'No .jdce file found in {self.experiment_folder}')
         with open(jdce_filenames[0], encoding='utf-8-sig') as file:
             self.jdce = json.load(file)
-        csv_filenames = sorted(glob.glob(os.path.join(glob.escape(self.experiment_folder), 'image_metadata_*.csv')))
+        # the .jdce names them: image_metadata_1.csv, or ImageMetadata_1.csv
+        csv_filenames = [os.path.join(self.experiment_folder, os.path.basename(filename))
+                         for filename in self.jdce.get('ImageStack', {}).get('ImageMetadataFiles') or []]
+        if not csv_filenames or not all(os.path.isfile(filename) for filename in csv_filenames):
+            csv_filenames = [filename for filename in find_files(self.experiment_folder, '.csv')
+                             if os.path.basename(filename).lower().replace('_', '').startswith('imagemetadata')]
         if not csv_filenames:
-            raise ValueError(f'No image_metadata CSV file found in {self.experiment_folder}')
+            raise ValueError(f'No image metadata CSV file found in {self.experiment_folder}')
         records = []
         for csv_filename in csv_filenames:
             with open(csv_filename, newline='', encoding='utf-8-sig') as file:
@@ -104,13 +113,15 @@ class ImageXpressSource(ImageSource):
             if os.path.isdir(folder):
                 self.experiment = experiment
                 return folder
+        if find_files(self.folder, JDCE_EXTENSION):
+            return self.folder
         raise ValueError(f'No experiment folder ({", ".join(EXPERIMENT_FOLDERS[:2])}) found in {self.folder}')
 
     def _read_protocol(self):
         """
         Read the acquisition settings of the .mxprotocol file ({} without one).
         """
-        filenames = sorted(glob.glob(os.path.join(glob.escape(self.folder), '*' + PROTOCOL_EXTENSION)))
+        filenames = find_files(self.folder, PROTOCOL_EXTENSION)
         if not filenames:
             logging.warning(f'No {PROTOCOL_EXTENSION} file found in {self.folder}: its metadata is left out')
             return {}
@@ -143,8 +154,6 @@ class ImageXpressSource(ImageSource):
             filename = os.path.join(self.experiment_folder, record['ImageSubFolderPath'], record['ImageFileName'])
             self.images.setdefault(well_id, {}).setdefault(field, {})[(t, c, z)] = filename
             self.records.setdefault(well_id, {}).setdefault(field, {})[(t, c, z)] = record
-        if len(sizes) > 1:
-            raise ValueError(f'Images of different sizes in {self.experiment_folder}: {sorted(sizes)}')
 
         self.wells = sorted(self.images, key=lambda well_id: (well_rows_cols[well_id][0], well_rows_cols[well_id][1]))
         self.rows = sorted({row for row, _ in well_rows_cols.values()})
@@ -153,7 +162,7 @@ class ImageXpressSource(ImageSource):
         self.time_points = sorted(time_points)
         self.channel_indices = sorted(channels)
         self.zs = sorted(zs)
-        height, width = sizes.pop()
+        height, width = self._get_image_size(sizes)
         self.shape = (len(self.time_points), len(self.channel_indices), len(self.zs), height, width)
         self.shapes = [self.shape]
         self.scales = [1]
@@ -192,6 +201,22 @@ class ImageXpressSource(ImageSource):
         times = [float(record['TimeStampSec']) for record in all_records if record.get('TimeStampSec')]
         self.start_time, self.end_time = (min(times), max(times)) if times else (None, None)
 
+    def _get_image_size(self, sizes):
+        """
+        Get the size (height, width) of the images from those the CSV gives: the largest, as montages differ in size
+        (smaller ones are filled up with zeros). Where the CSV gives one size (or none: 0), that of the first image
+        file is leading.
+        """
+        if len(sizes) == 1:
+            fields = self.images[self.wells[0]]
+            planes = fields[min(fields)]
+            with TiffFile(planes[min(planes)]) as tiff:
+                return tiff.pages.first.shape[:2]
+        size = tuple(max(lengths) for lengths in zip(*sizes))
+        logging.warning(f'Images of different sizes in {self.experiment_folder}: {sorted(sizes)} (height, width): '
+                        f'the smaller ones are filled up with zeros (right, bottom) to {size}')
+        return size
+
     def _init_image_metadata(self):
         image_stack = self.jdce.get('ImageStack', {})
         protocol = image_stack.get('AutoLeadAcquisitionProtocol', {})
@@ -217,8 +242,8 @@ class ImageXpressSource(ImageSource):
         self.exposure_times = {}    # channel: exact exposure time (ms)
         for index in self.channel_indices:
             wavelength = wavelengths.get(index, {})
-            emission = wavelength.get('EmissionFilter', {})
-            excitation = wavelength.get('ExcitationFilter', {})
+            emission = get_filter(wavelength.get('EmissionFilter'))
+            excitation = get_filter(wavelength.get('ExcitationFilter'))
             channel = {}
             if emission.get('Name'):
                 channel['label'] = emission['Name']
@@ -272,6 +297,10 @@ class ImageXpressSource(ImageSource):
         self.acquisition_metadata = {'manufacturer': 'Molecular Devices'}
         if any(key.startswith('HCS.ai') for tags in self.image_tags.values() for key in tags.get('PlaneInfo', {})):
             self.acquisition_metadata['model'] = 'ImageXpress HCS.ai'
+        elif (application.get('Name') or '').startswith('IN Cell Analyzer'):
+            # a converted acquisition of another instrument, which is named as the application
+            self.acquisition_metadata['manufacturer'] = 'GE Healthcare'
+            self.acquisition_metadata['model'] = application['Name']
         self.acquisition_metadata['Instrument'] = instrument
         if application.get('Name'):
             self.acquisition_metadata['AcquisitionSoftware'] = {'Name': application['Name'],
@@ -314,7 +343,11 @@ class ImageXpressSource(ImageSource):
         filenames = self.images[well_id].get(field, {})
         data = np.zeros(self.shape, dtype=self.dtype)
         for (t, c, z), filename in filenames.items():
-            data[self.time_points.index(t), self.channel_indices.index(c), self.zs.index(z)] = imread(filename)
+            image = imread(filename)
+            height, width = image.shape
+            if height > self.shape[-2] or width > self.shape[-1]:
+                raise ValueError(f'{filename}: image size {image.shape} is larger than {self.shape[-2:]}')
+            data[self.time_points.index(t), self.channel_indices.index(c), self.zs.index(z), :height, :width] = image
         return redimension_data(data, self.dim_order, dim_order)
 
     def get_name(self):
@@ -375,7 +408,9 @@ class ImageXpressSource(ImageSource):
             return []
         date = self.acquisition_datetime.isoformat()
         plate_id = self.jdce.get('ImageStack', {}).get('PlateId') or self.get_name()
-        return [{'id': 0, 'name': plate_id, 'description': f'ImageXpress {self.experiment}',
+        instrument = self.acquisition_metadata.get('model', 'ImageXpress')
+        return [{'id': 0, 'name': plate_id,
+                 'description': f'ImageXpress {self.experiment}' if self.experiment else instrument,
                  'date_created': date, 'date_modified': date}]
 
     def get_acquisition_datetime(self):
@@ -391,6 +426,29 @@ class ImageXpressSource(ImageSource):
 
     def get_source_metadata(self):
         return self.source_metadata
+
+
+def find_files(folder, extension):
+    """
+    Get the files in a folder with an extension (in lower or upper case), sorted.
+    """
+    if not os.path.isdir(folder):
+        return []
+    return [os.path.join(folder, filename) for filename in sorted(os.listdir(folder))
+            if filename.lower().endswith(extension)]
+
+
+def get_filter(optical_filter):
+    """
+    Get a filter of the .jdce with its wavelength as a number (some give it as text), left out if it is none.
+    """
+    optical_filter = dict(optical_filter or {})
+    try:
+        wavelength = float(optical_filter.get('Wavelength'))
+        optical_filter['Wavelength'] = int(wavelength) if wavelength.is_integer() else wavelength
+    except (TypeError, ValueError):
+        optical_filter.pop('Wavelength', None)
+    return optical_filter
 
 
 def get_ome_channel(channel):
