@@ -39,7 +39,19 @@ class TestConvert:
                  'nd2/WellPlate_Jobs_3w2p2c0z0t/WellPlate_Jobs_3w2p2c0z0t/20250506_123408_112/'
                  'WellB02_ChannelSD DAPI- EM,SD GFP - EM_Seq0000.nd2',
                  # a whole plate in one file (24 wells, points named A10_0000, ...; not public)
-                 'nd2/Seq0000.nd2']
+                 'nd2/Seq0000.nd2',
+                 # Bio-Formats example files (https://zenodo.org/communities/bio-formats), the small ones:
+                 # z stacks of 2 channels (24363428), RGB (23529989), RGB z stack (15493140)
+                 'nd2/bioformats/CZ.nd2',
+                 'nd2/bioformats/ZC.nd2',
+                 'nd2/bioformats/Captured.nd2',
+                 'nd2/bioformats/169_Cropped.nd2',
+                 # plates in one file: wells with unequal fields (E8.1), time loop around the points, JOBS (21162526)
+                 'nd2/bioformats/NDacquisition.nd2',
+                 'nd2/bioformats/nested_loop.nd2',
+                 'nd2/bioformats/nd2jobs.nd2',
+                 # float SIM, 10 positions that are not wells (N1A, N1B, ...; 14893791, file name shortened)
+                 'nd2/bioformats/2DSIM_Reconstructed.nd2']
 
     # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
     input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename
@@ -490,6 +502,15 @@ def test_nd2_positions_not_wells():
     assert not nd2_plate(nd2_positions(['Pos1', 'Pos2'])).is_screen()
     assert not nd2_plate(nd2_positions([None, 'A01_0001'])).is_screen()
     assert not nd2_plate(nd2_positions(['A01_0000', 'Region 2'])).is_screen()
+    # cells, not wells: a letter right after the number (N1A, N1B: neuron 1, ...; zenodo.org/records/14893791)
+    assert not nd2_plate(nd2_positions(['N1A', 'N1B', 'N2A', 'N5'])).is_screen()
+
+
+def test_nd2_well_name_with_suffix():
+    # names as NIS-Elements writes them: a field number (JOBS _0000, ND acquisition .1) or a condition
+    source = nd2_plate(nd2_positions(['B02_0000', 'E8.1', 'E8.2', 'A3[H2Ax_KRT19]', 'D5']))
+    assert source.is_screen()
+    assert source.get_wells() == ['A3', 'B2', 'D5', 'E8']
 
 
 def test_nd2_channel_color():

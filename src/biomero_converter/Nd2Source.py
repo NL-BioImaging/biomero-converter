@@ -18,8 +18,9 @@ from biomero_converter.ome_tiff_util import metadata_to_dict
 from biomero_converter.util import ensure_list, get_filetitle, parse_datetime, redimension_data, without_keys
 
 
-# a point named after its well: row letter and column number, then optionally a separator and more (B02_0000)
-POINT_WELL_PATTERN = re.compile(r'^([A-Za-z])(\d{1,3})(?:[^0-9].*)?$')
+# a point named after its well: row letter and column number, then optionally a separator and more (B02_0000, E8.1);
+# a letter right after the number is another kind of name (N1A, N1B: cells)
+POINT_WELL_PATTERN = re.compile(r'^([A-Za-z])(\d{1,3})(?:[^0-9A-Za-z].*)?$')
 # a file named after its well, as written by a NIS-Elements JOBS plate acquisition (WellB02_..., WellB02_PointB02_0001_...)
 FILENAME_WELL_PATTERN = re.compile(r'Well([A-Za-z])(\d{1,3})(?!\d)')
 # what only lays out the pixel data, and the per-frame records

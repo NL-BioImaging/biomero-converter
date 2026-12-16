@@ -107,6 +107,13 @@ Done (on the branch):
 - Acquisitions stopped early (the Mosaic files: 1-2 of 36 frames): positions without a recorded frame are left out,
   partly recorded ones warned about (nd2 reads missing frames as zeros). Where nd2's `ome_metadata()` fails on
   them, the objective comes from the native metadata and the date from the text info (day first).
+- Bio-Formats example files (https://zenodo.org/communities/bio-formats; `nd2/bioformats/` in the test data, in
+  `test_convert.py`), those under 200 MB: CZ / ZC (24363428), Captured (23529989), 169_Cropped (15493140),
+  NDacquisition / nested_loop / nd2jobs (21162526), 2DSIM_Reconstructed (14893791, name shortened). They showed:
+  - points named as cells (`N1A`, `N1B`, ...) were taken for wells: a letter right after the number is no well now;
+  - a single channel with wavelengths failed to convert, also from OME-TIFF (`list_ome_channels`).
+  Skipped as too large (0.3-6.5 GB): 18390774 (SIM time lapses), 16921650 (B08, z + time + 2 positions), 16628927,
+  15493140 (the others), 15579371.
 
 Still to do:
 - `test2.nd2` (7.8 GB, 6 wells, complete) not converted yet: slow, run on request.
