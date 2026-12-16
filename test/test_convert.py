@@ -22,10 +22,11 @@ class TestConvert:
                  'isyntax/small.isyntax',
                  '3DHistech/sample4.mrxs',
                  'tiff/EM04573_01small.ome.tif',
-                 'incucyte/251125_morphology_XW_2/20251125_morphology_XW2.icarch',
+                 'incucyte/20251111_morphology_XW_small/20251111_morphology_XW_small.icarch',
                  'Leica/lif/3dtiny.lif']
     # small files only: whole-slide images (iSyntax, MIRAX) take 5-40+ min per format
     filenames = ['DB/CellsSmall/experiment.db',
+                 'incucyte/20251111_morphology_XW_small/20251111_morphology_XW_small.icarch',
                  'tiff/EM04573_01small.ome.tif',
                  'dicom/MRBRAIN.DCM',
                  'Leica/lif/3dtiny.lif']
