@@ -479,8 +479,6 @@ class IncucyteSource(ImageSource):
                         # page.sizes keys differ between tifffile versions (width/height vs X/Y)
                         width = page.imagewidth
                         height = page.imagelength
-                        dtype = page.dtype
-                        bits = dtype.itemsize * 8
                         if tif.series:
                             series_page = tif.series[0]
                             if hasattr(series_page, 'levels'):
@@ -501,10 +499,11 @@ class IncucyteSource(ImageSource):
                         pixel_x = pixel_size.get("x")
                         pixel_y = pixel_size.get("y")
 
+                    dtype = self._get_common_dtype()
                     self.sample_image_info = {
                         "width": width,
                         "height": height,
-                        "bits": bits,
+                        "bits": dtype.itemsize * 8,
                         "dtype": dtype,
                         "pixel_x": pixel_x,
                         "pixel_y": pixel_y,
@@ -533,6 +532,27 @@ class IncucyteSource(ImageSource):
             f"No valid TIFF files found in experiment directory: "
             f"{self.scan_data_path}"
         )
+
+    def _get_common_dtype(self):
+        """
+        Get the data type that holds the values of all channels, from the first readable image of each: channels can
+        differ (8-bit phase contrast, 16-bit fluorescence), while an OME image has one data type.
+        """
+        dtypes = {}
+        for timepoint in self.metadata["timepoints"]:
+            for tiff_file in timepoint["path"].glob("*.tif"):
+                channel = self._parse_filename(tiff_file.name)[2]
+                if channel and channel not in dtypes:
+                    try:
+                        with tifffile.TiffFile(str(tiff_file)) as tif:
+                            dtypes[channel] = tif.pages.first.dtype
+                    except Exception as e:
+                        print(f"Could not read data type of {tiff_file}: {e}")
+            if len(dtypes) == len(self.metadata["channels_raw"]):
+                break
+        if not dtypes:
+            raise ValueError(f"No image files of a known channel found in {self.scan_data_path}")
+        return np.result_type(*dtypes.values())
 
     def _get_channel_info(self):
         """Process channel information"""
@@ -669,6 +689,10 @@ class IncucyteSource(ImageSource):
         for t in range(nt):
             for c in range(nc):
                 image_data = self._load_image_data(well_id, field_id, c, t, level=level)
+                if not np.can_cast(image_data.dtype, data.dtype):
+                    # assigning it would silently wrap values that do not fit
+                    raise ValueError(f"Image of well {well_id}, field {field_id}, channel {c}, time point {t} has data "
+                                     f"type {image_data.dtype}, which does not fit in {data.dtype}")
                 # Handle different image shapes
                 if image_data.ndim > 2:
                     # assume data [z, y, x] - TODO: for 3D support _load_image_data() needs to handle z properly
