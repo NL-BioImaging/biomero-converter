@@ -18,10 +18,10 @@ This tool can be used as biomero plugin, Docker container, stand-alone command l
   - CellReporterXpress experiment
   - image db files (.db)
   - isyntax files (.isyntax)
-  - Incucyte archives (.icharch)
+  - Incucyte archives (.icarch)
   - 3DHistech files (.mrxs)
   - DICOM files
-  - Leica files (.lif, .lof, .xlef, .xlcf, .xlif)
+  - Leica files (.lif, .lof, .lifext, .xlef, .xlcf, .xlif)
     - all images in a file, or a single image selected by UUID
     - RGB, multi-channel, Z-stack, time series and tile scans (stitched)
     - tile scans with gaps between their tiles: each position as a separate image (or one selected by index)
@@ -37,6 +37,10 @@ This tool can be used as biomero plugin, Docker container, stand-alone command l
   where it came from (the source, its acquisition, the conversion), its acquisition metadata on the imaging
   metadata model, and the ISA record (e.g. an assay in FAME) it belongs to: given as `--isa_record` or in the GUI,
   and a `fame.json` or `seek.json` next to the input is packaged in it as it is
+- Acquisition metadata (instrument, objective, detector and acquisition settings), mapped onto the imaging metadata
+  model by [imaging-metadata-converter](https://github.com/NL-BioImaging/imaging-metadata-converter), from Leica,
+  DICOM, Incucyte, ImageXpress Pico / CellReporterXpress (.db), (OME-) Tiff and OME-Zarr inputs, and from a separate
+  metadata file (`--metadata_file`)
 - Pure Python, no Java: vendor formats are read without Bio-Formats
 - Desktop GUI for Windows, macOS and Linux (see below)
 
