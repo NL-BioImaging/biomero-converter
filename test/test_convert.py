@@ -8,8 +8,8 @@ import sys
 import tempfile
 
 
-from biomero_converter.converter import init_logging, _convert, get_leica_selections
-from biomero_converter.helper import LEICA_EXTENSIONS, create_source, get_incucyte_plates
+from biomero_converter.converter import init_logging, _convert, get_leica_selections, get_nd2_selections
+from biomero_converter.helper import LEICA_EXTENSIONS, create_source, get_incucyte_plates, is_nd2
 from biomero_converter.Timer import Timer
 from biomero_converter.util import print_dict, print_hbytes
 
@@ -29,9 +29,34 @@ class TestConvert:
                  'incucyte/20251111_morphology_XW_small/20251111_morphology_XW_small.icarch',
                  'tiff/EM04573_01small.ome.tif',
                  'dicom/MRBRAIN.DCM',
-                 'Leica/lif/3dtiny.lif']
+                 'Leica/lif/3dtiny.lif',
+                 # Nikon JOBS plates (https://zenodo.org/records/15411420): a folder of one file per well (also with
+                 # z / t / 6 fields), one file per point, and a single well's file
+                 'nd2/WellPlate_Jobs_3w2p2c0z0t',
+                 'nd2/WellPlate_Jobs_3w2p2c3z0t',
+                 'nd2/WellPlate_Jobs_3w2p2c0z6t',
+                 'nd2/WellPlate_Jobs_3w6p2c0z0t_overlap',
+                 'nd2/WellPlate_Jobs_3w2p2c0z0t_splitP',
+                 'nd2/WellPlate_Jobs_3w2p2c0z0t/WellPlate_Jobs_3w2p2c0z0t/20250506_123408_112/'
+                 'WellB02_ChannelSD DAPI- EM,SD GFP - EM_Seq0000.nd2',
+                 # a whole plate in one file (24 wells, points named A10_0000, ...; not public)
+                 'nd2/Seq0000.nd2',
+                 # Bio-Formats example files (https://zenodo.org/communities/bio-formats), the small ones:
+                 # z stacks of 2 channels (24363428), RGB (23529989), RGB z stack (15493140)
+                 'nd2/bioformats/CZ.nd2',
+                 'nd2/bioformats/ZC.nd2',
+                 'nd2/bioformats/Captured.nd2',
+                 'nd2/bioformats/169_Cropped.nd2',
+                 # plates in one file: wells with unequal fields (E8.1), time loop around the points, JOBS (21162526)
+                 'nd2/bioformats/NDacquisition.nd2',
+                 'nd2/bioformats/nested_loop.nd2',
+                 'nd2/bioformats/nd2jobs.nd2',
+                 # float SIM, 10 positions that are not wells (N1A, N1B, ...; 14893791, file name shortened)
+                 'nd2/bioformats/2DSIM_Reconstructed.nd2']
 
-    input_filenames = ['C:/Project/slides/' + filename for filename in filenames]
+    # the test data folder: C:/Project/slides, or another (e.g. on Linux) by BIOMERO_TEST_SLIDES
+    input_filenames = [os.environ.get('BIOMERO_TEST_SLIDES', 'C:/Project/slides') + '/' + filename
+                       for filename in filenames]
 
     output_formats = ['omezarr06', 'omezarr05', 'omezarr04', 'ometiff']
 
@@ -104,6 +129,8 @@ class TestConvert:
             return get_leica_selections(input_filename, source_kwargs)
         if input_ext == '.icarch' and source_kwargs.get('plate_id') is None:
             return [{**source_kwargs, 'plate_id': plate_id} for plate_id in get_incucyte_plates(input_filename)]
+        if is_nd2(input_filename):
+            return get_nd2_selections(input_filename, source_kwargs)
         return [source_kwargs]
 
     def test_convert_leica_positions(self, tmp_path):
@@ -426,3 +453,96 @@ def test_convert_progress_plate(tmp_path, monkeypatch):
     assert len(reports) > 10
     assert all(later >= earlier for earlier, later in zip(reports, reports[1:]))
     assert reports[-1] == 1.0
+
+
+def nd2_positions(names, filename='plate.nd2'):
+    return [{'filename': filename, 'index': index, 'name': name} for index, name in enumerate(names)]
+
+
+def nd2_plate(positions):
+    from biomero_converter.Nd2Source import Nd2Source
+    source = Nd2Source('plate.nd2')
+    source.positions = positions
+    source._assign_wells()
+    if source.is_plate:
+        source._init_plate()
+    return source
+
+
+def test_nd2_whole_plate_in_one_file():
+    # NIS-Elements multipoint / JOBS: all wells in one file, its points named after their wells
+    source = nd2_plate(nd2_positions(['A01_0000', 'A01_0001', 'B12_0000', 'b12_0001']))
+    assert source.is_screen()
+    assert source.get_wells() == ['A1', 'B12']
+    assert source.get_rows() == ['A', 'B']
+    assert source.get_columns() == ['1', '12']
+    assert source.get_fields() == [0, 1]
+    assert source._get_position('B12', 1)['index'] == 3
+
+
+def test_nd2_unnamed_points_belong_to_the_well_before():
+    # as nd2_converter guesses missing position names
+    source = nd2_plate(nd2_positions(['A01_0000', None, 'C3', '']))
+    assert source.is_screen()
+    assert {well: [position['index'] for position in fields] for well, fields in source.wells.items()} == \
+        {'A1': [0, 1], 'C3': [2, 3]}
+
+
+def test_nd2_well_from_filename():
+    # JOBS acquisition split per point: the points have no name
+    positions = (nd2_positions([None], 'WellB02_PointB02_0000_Seq0000.nd2')
+                 + nd2_positions([None], 'WellB02_PointB02_0001_Seq0001.nd2')
+                 + nd2_positions([None], 'WellC02_PointC02_0000_Seq0002.nd2'))
+    source = nd2_plate(positions)
+    assert source.get_wells() == ['B2', 'C2']
+    assert source.get_fields() == [0, 1]
+
+
+def test_nd2_positions_not_wells():
+    # point names that are not wells (or a first point without one): separate positions, not a plate
+    assert not nd2_plate(nd2_positions(['Pos1', 'Pos2'])).is_screen()
+    assert not nd2_plate(nd2_positions([None, 'A01_0001'])).is_screen()
+    assert not nd2_plate(nd2_positions(['A01_0000', 'Region 2'])).is_screen()
+    # cells, not wells: a letter right after the number (N1A, N1B: neuron 1, ...; zenodo.org/records/14893791)
+    assert not nd2_plate(nd2_positions(['N1A', 'N1B', 'N2A', 'N5'])).is_screen()
+
+
+def test_nd2_well_name_with_suffix():
+    # names as NIS-Elements writes them: a field number (JOBS _0000, ND acquisition .1) or a condition
+    source = nd2_plate(nd2_positions(['B02_0000', 'E8.1', 'E8.2', 'A3[H2Ax_KRT19]', 'D5']))
+    assert source.is_screen()
+    assert source.get_wells() == ['A3', 'B2', 'D5', 'E8']
+
+
+def test_nd2_channel_color():
+    # NIS-Elements stores channel colors as 0x00BBGGRR
+    from biomero_converter.Nd2Source import bgr_to_rgba
+    assert bgr_to_rgba(0xFF0000) == [0, 0, 1, 1]
+    assert bgr_to_rgba(0x00FF00) == [0, 1, 0, 1]
+
+
+def single_channel_ome_xml():
+    return ('<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06"><Image ID="Image:0">'
+            '<Pixels ID="Pixels:0" DimensionOrder="XYZCT" Type="uint16" SizeX="32" SizeY="32" SizeZ="1" SizeC="1" SizeT="1">'
+            '<Channel ID="Channel:0" Name="SIM3_488" SamplesPerPixel="1" EmissionWavelength="520" EmissionWavelengthUnit="nm"/>'
+            '<TiffData/></Pixels></Image></OME>')
+
+
+def test_single_channel_ome_metadata():
+    # the metadata model maps wavelengths onto a list of channels: a single channel has to be one too
+    from imaging_metadata_converter import convert_metadata
+    from biomero_converter.ome_tiff_util import metadata_to_dict
+    from biomero_converter.util import list_ome_channels
+    model = convert_metadata(list_ome_channels(metadata_to_dict(single_channel_ome_xml())))
+    assert model['Pixels']['Channel'][0]['Fluorophore']['EmissionWavelength'] == 520
+
+
+def test_convert_single_channel_ome_tiff(tmp_path):
+    import tifffile
+    filename = str(tmp_path / 'single.ome.tiff')
+    data = np.arange(32 * 32, dtype=np.uint16).reshape(32, 32)
+    tifffile.imwrite(filename, data, description=single_channel_ome_xml(), metadata=None)
+    result = json.loads(_convert(filename, tmp_path / 'out', output_format='omezarr05'))[0]
+    target = create_source(result['full_path'])
+    target.init_metadata()
+    assert np.array_equal(np.asarray(target.get_data('yx')), data)

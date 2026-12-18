@@ -82,7 +82,45 @@ conversion thread and call the message handler directly.
 
 ## In progress
 
-(none)
+### ND2 multi-well plates (`Nd2Source`, branch `feature/nd2-plate-source`)
+
+Goal: Nikon plate acquisitions import into OMERO as a Plate (today they arrive as loose images).
+`fractal-nd2-converters` only reads the well from the file name (one file per well); our own `nd2_converter`
+(Leiden-Cell-Observatory/OMERO_scripts, `python/nd2_converter`) reads it from point names but writes one OME-TIFF per
+position, with no plate. `Nd2Source` does both, through the writers' existing plate path.
+
+Done (on the branch):
+- `src/biomero_converter/Nd2Source.py` (via `nd2`): a `.nd2` file or a folder of them (recursive). Well per position:
+  point name (`B02_0000`) -> file name (`WellB02_...`) -> (unnamed point only) the point before it in the same file.
+  All positions with a well: a plate, a well's positions its fields (file and point order). Otherwise separate
+  positions (`position`, default each as `<name>_pos<index>`, as Leica tile scans with gaps).
+- Per-field stage positions: `ImageSource.get_field_position_um(well_id, field_id)` (default: the well's), used by
+  `OmeZarrWriter` (translation per field) and the OME-XML (`WellSample` PositionX/Y).
+- `OmeZarrSource` reads a plate without acquisitions (it failed on `acquisitions[0]`).
+- Tests: the Zenodo JOBS plates (https://zenodo.org/records/15411420: per well, per point, z, t, 6 fields, one
+  well's file) in `test_convert.py`, all 4 output formats round-trip; unit tests of the well assignment.
+  Test data folder overridable with `BIOMERO_TEST_SLIDES` (on Linux: `~/Documents/tmp/slides`).
+
+- Real whole-plate files (not public; `~/Downloads/nd2` on the Linux laptop): `Seq0000.nd2` (24 wells, in
+  `test_convert.py` as `nd2/Seq0000.nd2`) and `Seq0000(1).nd2` (54 wells x 4 fields) round-trip pixel-identical.
+  Point names with a condition (`A3[H2Ax_KRT19]`, one stitched mosaic per well) give their well.
+- Acquisitions stopped early (the Mosaic files: 1-2 of 36 frames): positions without a recorded frame are left out,
+  partly recorded ones warned about (nd2 reads missing frames as zeros). Where nd2's `ome_metadata()` fails on
+  them, the objective comes from the native metadata and the date from the text info (day first).
+- Bio-Formats example files (https://zenodo.org/communities/bio-formats; `nd2/bioformats/` in the test data, in
+  `test_convert.py`), those under 200 MB: CZ / ZC (24363428), Captured (23529989), 169_Cropped (15493140),
+  NDacquisition / nested_loop / nd2jobs (21162526), 2DSIM_Reconstructed (14893791, name shortened). They showed:
+  - points named as cells (`N1A`, `N1B`, ...) were taken for wells: a letter right after the number is no well now;
+  - a single channel with wavelengths failed to convert, also from OME-TIFF (`list_ome_channels`).
+  Skipped as too large (0.3-6.5 GB): 18390774 (SIM time lapses), 16921650 (B08, z + time + 2 positions), 16628927,
+  15493140 (the others), 15579371.
+
+Still to do:
+- `test2.nd2` (7.8 GB, 6 wells, complete) not converted yet: slow, run on request.
+- The condition in a point name (`[H2Ax_KRT19]`) is dropped; could become a well annotation.
+- Import a converted plate into OMERO (OME-Zarr HCS through the BIOMERO importer first) and check it shows as a
+  Plate with its wells and fields.
+- Two-letter rows (1536-well plates, `AA01`) are not recognised as wells: the writers assume single-letter rows.
 
 ## TODO
 

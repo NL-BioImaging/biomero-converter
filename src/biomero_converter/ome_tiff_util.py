@@ -235,7 +235,7 @@ def create_metadata(source, dim_order='tczyx', uuid=None, image_uuids=None, imag
             for field in source.get_fields():
                 sample = WellSample(index=image_index)
                 sample.id = f'WellSample:{row_index}:{col_index}:{field}'
-                position = source.get_position_um(well_id)
+                position = source.get_field_position_um(well_id, field)
                 if 'x' in position:
                     sample.position_x = position['x']
                     sample.position_x_unit = UnitsLength.MICROMETER

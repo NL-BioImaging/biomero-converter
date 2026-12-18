@@ -434,3 +434,19 @@ def fits_in_memory(shape, dtype, available=None):
     if available is None:
         available = get_available_memory()
     return needed < available
+
+
+def list_ome_channels(metadata):
+    """
+    Give the channels of OME metadata (Image.Pixels.Channel) as a list, also a single one, which XML read into a
+    dict gives as a dict: the imaging metadata converter maps channels as list items, and fails on one in no list.
+    """
+    if isinstance(metadata, list):
+        return [list_ome_channels(item) for item in metadata]
+    if not isinstance(metadata, dict):
+        return metadata
+    metadata = {key: list_ome_channels(value) if key in ('OME', 'Image', 'Pixels') else value
+                for key, value in metadata.items()}
+    if isinstance(metadata.get('Pixels'), dict) and isinstance(metadata['Pixels'].get('Channel'), dict):
+        metadata['Pixels']['Channel'] = [metadata['Pixels']['Channel']]
+    return metadata

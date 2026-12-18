@@ -4,7 +4,7 @@ from imaging_metadata_converter.spatial import spatial_metadata
 import numpy as np
 
 from biomero_converter.parameters import TILE_SIZE
-from biomero_converter.util import ensure_list, pad_leading_zero, parse_datetime, to_plain_types, get_level_from_scale
+from biomero_converter.util import ensure_list, list_ome_channels, pad_leading_zero, parse_datetime, to_plain_types, get_level_from_scale
 
 
 class ImageSource(ABC):
@@ -204,6 +204,12 @@ class ImageSource(ABC):
         """
         raise NotImplementedError("The 'get_position_um' method must be implemented by subclasses.")
 
+    def get_field_position_um(self, well_id, field_id):
+        """
+        Get the position in micrometers of a field of a well: by default that of the well.
+        """
+        return self.get_position_um(well_id)
+
     def get_channels(self):
         """
         Get channel metadata in NGFF format, color provided as RGBA list with values between 0 and 1
@@ -328,7 +334,8 @@ class ImageSource(ABC):
         # converted once, as the OME writer and the RO-Crate both ask for it; as plain data (bytes as text, numpy
         # values as numbers), as the converter's JSON examples hold it
         if getattr(self, '_model_metadata', None) is None:
-            self._model_metadata = convert_metadata(to_plain_types(self.get_all_source_metadata()))
+            self._model_metadata = convert_metadata(
+                list_ome_channels(to_plain_types(self.get_all_source_metadata())))
         return self._model_metadata
 
     def get_spatial_metadata(self, shape=None):
