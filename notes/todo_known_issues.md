@@ -82,7 +82,61 @@ conversion thread and call the message handler directly.
 
 ## In progress
 
-(none)
+### OMERO import check of ND2 / ImageXpress output (branch `feature/imagexpress-jdce-source`)
+
+Goal: confirm OMERO accepts the converted plates. Throwaway OMERO in `test/omero/docker-compose.yml` (adapted from
+`omero_annotate_ai/tests`; project `bc-omero`, server 6063/6064, web http://localhost:5080, root/omero).
+Plan: 1. start stack; 2. convert small ND2 + .jdce plate to OME-TIFF, `omero import`, read back (pixel size, wells,
+pixels); 3. OME-Zarr via omero-zarr-pixel-buffer (needs custom omero-server image, see NL-BIOMERO/server);
+4. turn into a `-m omero` pytest suite. Not started coding the suite yet.
+
+Findings so far (OMERO 5.6.18, 2026-12-17):
+- OME-TIFF (jdce 2x4 fields, ND2 JOBS 3 wells): plain `omero import` of the companion works, 0 errors.
+- OME-Zarr: direct `omero import` fails (old Bio-Formats jzarr, no zstd). Works through BIOMERO `register.py` + zarr pixel buffer.
+- Writer gap (all sources): OME-XML has no Detector/Light source/Filters/ImagingEnvironment; uncommitted jdce changes add
+  Detector, DetectorSettings binning, ImagingEnvironment, serial number (additive, changes default output; gate or keep: undecided).
+- Original metadata (Bio-Formats form = XMLAnnotation ns `openmicroscopy.org/OriginalMetadata`) is file-level; our vendor
+  key-values are a plain MapAnnotation and do not show as original metadata. ND2 kvp XML has no AnnotationRef so OMERO drops it.
+- Full NL-BIOMERO stack (private copy `~/Documents/tmp/nlb`, project `nlb`, web :14080): importer ran the converter image in
+  Podman for a `.mxprotocol` order and registered the Zarr plate (8 images, 2 wells). OMERO got only the `biomero.import`
+  provenance MapAnnotation: no instrument/objective/planes/environment, no vendor kvp (importer never reads METADATA.ome.xml for plates).
+- Merge order: #52 (jdce) first, then rebase #51 (ND2) onto main. #52 also changes the shared writer; both share 3 commits.
+- Not done: `-m omero` pytest suite; ND2 side (PR #51: objective model, planes, 488 nm on DAPI check).
+
+### ImageXpress HCS.ai plates (`ImageXpressSource`, branch `feature/imagexpress-jdce-source`)
+
+Goal: convert Molecular Devices ImageXpress HCS.ai (MetaXpress Acquire) acquisitions to OME-Zarr / OME-TIFF plates.
+The layout follows fractal-uzh-converters (`imagexpress_hcs`, BSD-3); its code is not a dependency (private module,
+and it brings ngio / Fractal and a second Zarr stack).
+
+Done (on the branch):
+- `src/biomero_converter/ImageXpressSource.py`: input the acquisition folder or its `.mxprotocol`. Reads one experiment
+  folder: `experiment_z_stack` if present, else `experiment` (planes, or the projections of the Z stacks); or the one
+  given by `experiment` (CLI `--experiment`), incl. `experiment_montage` (stitched fields). `.jdce`: channels, pixel
+  size, Z step, objective, software, date; `image_metadata_*.csv`: one TIFF per well / field / t / c / z, and each
+  field's stage position (`PositionX/YUm`, else `FieldOffsetPoint`).
+- Shares with the ND2 branch: per-field stage positions (`get_field_position_um`), OME-Zarr plates without
+  acquisitions, `BIOMERO_TEST_SLIDES`.
+- Tests: Zenodo 19694932 (`hcs-ai_minimal`): 2 wells x 4 fields x 4 t x 2 c x 4 z, stack + MIP, MIP only, and a
+  montage acquisition round-trip in all four output formats; `experiment_montage` round-trips by hand.
+
+- All metadata: `.mxprotocol` settings (objective NA / magnification, light path, channel colours,
+  exposures), the TIFF tags of each channel's first image, per-plane exposure / time / stage position (OME-XML `Plane`)
+  and the environment (temperature, CO2, O2) from the CSV; a `.jdce` file as input.
+  Left out: `acquisitionEngineProtocol` (the same settings as instrument commands), the well / site selection map,
+  the CSV's intensity statistics and UUIDs, `autofocus/` logs. The CSV rounds exposures down to whole ms: the exact
+  ones come from the TIFF tags. The `.jdce` gives the emission wavelength as excitation too: not written as such.
+- The OME-XML map annotation is linked to its plate / image (all sources; before, nothing referred to it).
+- More example files (in `test_convert.py`, under `imagexpress/` in the test data): all 30 acquisitions of
+  `hcs-ai_all-datasets`, the Bio-Formats "Converted" plates (https://downloads.openmicroscopy.org/images/JDCE/, from
+  an IN Cell Analyzer: one folder, no `.mxprotocol`, `ImageMetadata_1.csv`, image sizes 0) and the bioio-imagexpress
+  test resources (their TIFFs are cropped, but the CSV gives the full size: the TIFF's is used). Montages of different
+  sizes are filled up with zeros to the largest. Not tested: the Bio-Formats "Acquisition" plate (13 GB).
+
+Still to do:
+- Classic ImageXpress / MetaXpress exports (`.HTD` + `*_A01_s1_w1.TIF`) are a different layout, not covered.
+- Merging with the ND2 branch: both add a source to `helper.py` (create_source, get_selections), `README.md` and the
+  docs; expect small conflicts there.
 
 ## TODO
 

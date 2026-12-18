@@ -34,6 +34,9 @@ def main():
                                                'or DICOM SeriesInstanceUID (optional, default: the first series)')
     parser.add_argument('--position', type=int, help='Leica position index, for a tile scan with gaps between its tiles '
                              '(default: each position as a separate image)')
+    parser.add_argument('--experiment', choices=['experiment_z_stack', 'experiment', 'experiment_montage'],
+                        help='ImageXpress HCS.ai: the experiment folder to convert (default: experiment_z_stack if '
+                             'present, else experiment; experiment holds the projections when both are present)')
     parser.add_argument('--crop_to_scan', action=argparse.BooleanOptionalAction, default=True,
                         help='MIRAX: crop to the scanned region, leaving out the unscanned (background) area '
                              '(default; --no-crop_to_scan: the whole slide)')
@@ -51,6 +54,8 @@ def main():
         source_kwargs['image_uuid'] = args.image_uuid
     if args.position is not None:
         source_kwargs['position'] = args.position
+    if args.experiment:
+        source_kwargs['experiment'] = args.experiment
     source_kwargs['crop_to_scan'] = args.crop_to_scan
     if args.metadata_file:
         source_kwargs['metadata_file'] = args.metadata_file

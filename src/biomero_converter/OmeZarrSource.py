@@ -90,7 +90,9 @@ class OmeZarrSource(ImageSource):
             self.fields = list(range(self.plate.get('field_count', 0)))
             self.paths = {well_id: {field: f'{well_path}/{field}' for field in self.fields} for well_id, well_path in self.wells.items()}
             self.acquisitions = self.plate.get('acquisitions', [])
-            self.acquisition_datetime = datetime.fromisoformat(self.acquisitions[0]['date_created'])
+            # a plate need not list its acquisitions, nor their creation date
+            date_created = self.acquisitions[0].get('date_created') if self.acquisitions else None
+            self.acquisition_datetime = datetime.fromisoformat(date_created) if date_created else None
             self.data = None    # data will be read per plate well
         else:
             self.name = self.metadata.get('name', '')

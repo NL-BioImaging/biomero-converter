@@ -204,6 +204,22 @@ class ImageSource(ABC):
         """
         raise NotImplementedError("The 'get_position_um' method must be implemented by subclasses.")
 
+    def get_field_position_um(self, well_id, field_id):
+        """
+        Get the position in micrometers of a field of a well: by default that of the well.
+        """
+        return self.get_position_um(well_id)
+
+    def get_plane_metadata(self, well_id=None, field_id=None):
+        """
+        Get what the metadata gives per plane of an image (a field of a well), written to the OME-XML.
+
+        Returns:
+            dict: {(t, c, z) indices: {'exposure_time': s, 'delta_t': s since the acquisition datetime,
+            'position': {axis: µm}}}, each value optional; empty if the metadata gives nothing per plane.
+        """
+        return {}
+
     def get_channels(self):
         """
         Get channel metadata in NGFF format, color provided as RGBA list with values between 0 and 1

@@ -52,6 +52,12 @@ writing.
 - `**kwargs`: Source specific parameters, e.g.:
   - `plate_id` (str): Incucyte plate ID (default: all plates).
   - `image_uuid` (str) or `image_index` (int): Leica image to convert (default: all images in the file).
+  - `experiment` (str): ImageXpress HCS.ai: the experiment folder to convert: `experiment_z_stack` (Z stacks),
+    `experiment` (single planes, or the projections of the Z stacks where both were written) or
+    `experiment_montage` (stitched fields; command line: `--experiment`). Default: `experiment_z_stack` if present,
+    else `experiment`. The input is the acquisition folder (holding the `.mxprotocol` file), that file,
+    or the experiment folder to convert or the `.jdce` file in it. A folder with a `.jdce` file that is not part of an
+    acquisition (e.g. a plate converted from an IN Cell Analyzer) is converted as it is.
   - `crop_to_scan` (bool, default True): MIRAX: crop to the scanned region, leaving out the unscanned (background)
     area around it; no data lost, about twice as fast. The image position is the region's offset in the slide.
     False (command line: `--no-crop_to_scan`; GUI: "Crop slides to the scanned region") keeps the whole slide.
