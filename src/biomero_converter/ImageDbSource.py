@@ -98,14 +98,16 @@ class ImageDbSource(ImageSource):
         self.pixel_size = info.get('PixelSizeUm', 1)
 
         # TODO: Dump all extra metadata in here
-        self.acquisition_metadata = {
+        # instrument_name, not name: a top-level name is the image's name to the imaging metadata converter
+        acquisition_metadata = {
             'manufacturer': info['DeviceManufacturer'],
             'model': info['DeviceModel'],
-            'name': info['DeviceName'],
+            'instrument_name': info['DeviceName'],
             'serial_number': info['DeviceSerialNumber'],
             'magnification': info['Objective'],
-            'n_a': info['NumericalAperture']
+            'lens_na': info['NumericalAperture']
         }
+        self.acquisition_metadata = {key: value for key, value in acquisition_metadata.items() if value is not None}
 
     def _get_image_info(self):
         """
