@@ -178,7 +178,9 @@ class OutputPathError(ValueError):
 def check_output_path(input_path, output_path):
     """Raise OutputPathError if writing output_path would replace or modify input_path."""
     paths = [os.path.normcase(os.path.abspath(path)) for path in (input_path, output_path)]
-    if os.path.commonpath(paths) in paths:
+    # paths on different (Windows) drives never hold each other, and commonpath raises on them
+    same_drive = len({os.path.splitdrive(path)[0] for path in paths}) == 1
+    if same_drive and os.path.commonpath(paths) in paths:
         raise OutputPathError(f'The output {output_path} would replace or modify the input {input_path}; '
                               f'choose another output folder')
 

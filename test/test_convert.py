@@ -374,6 +374,12 @@ def test_check_output_path(tmp_path):
             check_output_path(str(tmp_path / 'a.ome.zarr'), str(output_path))
 
 
+@pytest.mark.skipif(sys.platform != 'win32', reason='drive letters are Windows paths')
+def test_check_output_path_other_drive():
+    from biomero_converter.converter import check_output_path
+    check_output_path('D:/slides/a.ome.zarr', 'C:/converted/a.ome.tiff')
+
+
 def _tiny_tiff(tmp_path):
     import tifffile
     input_filename = str(tmp_path / 'input.tif')
