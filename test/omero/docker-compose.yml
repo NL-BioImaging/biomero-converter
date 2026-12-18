@@ -1,0 +1,72 @@
+# Local OMERO for the integration tests (pytest -m omero).
+# Start: docker compose -f test/omero/docker-compose.yml -p bc-omero up -d   Stop (and wipe data): docker compose -f test/omero/docker-compose.yml -p bc-omero down -v
+# Ports are shifted (6063/6064/5080) so they do not clash with a local OMERO.
+# Login: root / omero. Never use this setup for real data.
+
+services:
+  database:
+    image: "postgres:16.14"
+    environment:
+      POSTGRES_USER: omero
+      POSTGRES_DB: omero
+      POSTGRES_PASSWORD: omero
+    networks:
+      - omero
+    volumes:
+      - "database:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omero"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  omero:
+    build: .
+    image: "bc-omero-server-zarr:5.6.18-1"
+    environment:
+      CONFIG_omero_db_host: database
+      CONFIG_omero_db_user: omero
+      CONFIG_omero_db_pass: omero
+      CONFIG_omero_db_name: omero
+      CONFIG_omero_policy_binary__access: +read,+write,+image,+plate
+      CONFIG_omero_glacier2_IceSSL_Ciphers: "HIGH:!DH"
+      # Size the JVM heaps for 6 GB instead of the host's RAM (~12 GB on a 32 GB laptop).
+      CONFIG_omero_jvmcfg_system__memory: "6000"
+      ROOTPASS: omero
+    networks:
+      - omero
+    ports:
+      - "6063:4063"
+      - "6064:4064"
+    volumes:
+      - "omero:/OMERO"
+      # converted OME-Zarr, imported in place (set BC_ZARR_DATA to the folder)
+      - "${BC_ZARR_DATA:-./zarr-data}:/zarr-data:ro,z"
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/omero/server/OMERO.server/bin/omero admin status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  omeroweb:
+    image: "openmicroscopy/omero-web-standalone:5.33.3-1"
+    environment:
+      OMEROHOST: omero
+    networks:
+      - omero
+    ports:
+      - "5080:4080"
+    depends_on:
+      omero:
+        condition: service_healthy
+
+networks:
+  omero:
+
+volumes:
+  database:
+  omero:
