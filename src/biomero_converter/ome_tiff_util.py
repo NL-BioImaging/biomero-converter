@@ -161,6 +161,7 @@ def create_metadata(source, dim_order='tczyx', uuid=None, image_uuids=None, imag
     model_objective = model_metadata.get('Objective', {})
     instrument_id = None
     objective_id = None
+    detector_id = None
     if acquisition_metadata:
         microscope = Microscope()
         has_microscope = False
@@ -205,9 +206,14 @@ def create_metadata(source, dim_order='tczyx', uuid=None, image_uuids=None, imag
             objective.model = str(model_objective['Model'])
             has_objective = True
 
-        if has_microscope or has_objective:
+        detector = create_detector(model_instrument.get('Detector'))
+
+        if has_microscope or has_objective or detector is not None:
             instrument = Instrument()
             instrument_id = instrument.id
+            if detector is not None:
+                detector_id = detector.id
+                instrument.detectors.append(detector)
             if has_microscope:
                 instrument.microscope = microscope
             if has_objective:
@@ -256,7 +262,7 @@ def create_metadata(source, dim_order='tczyx', uuid=None, image_uuids=None, imag
                                               image_uuid,
                                               image_filename,
                                               instrument_id=instrument_id,
-                                              objective_id=objective_id,
+                                              objective_id=objective_id, detector_id=detector_id,
                                               metadata_only=metadata_only,
                                               plane_metadata=source.get_plane_metadata(well_id, field))
                 ome.images.append(image)
@@ -274,7 +280,7 @@ def create_metadata(source, dim_order='tczyx', uuid=None, image_uuids=None, imag
         image_filename0 = image_filenames[0] if image_filenames is not None else None
         ome.images = [
             create_image_metadata(source, source.get_name(), dim_order, ome.uuid, image_filename0,
-                                  instrument_id=instrument_id, objective_id=objective_id,
+                                  instrument_id=instrument_id, objective_id=objective_id, detector_id=detector_id,
                                   metadata_only=metadata_only, position=source.get_position_um(),
                                   plane_metadata=source.get_plane_metadata())
         ]
@@ -306,7 +312,7 @@ def create_metadata(source, dim_order='tczyx', uuid=None, image_uuids=None, imag
 
 
 def create_image_metadata(source, image_name, dim_order='tczyx', image_uuid=None, image_filename=None,
-                          instrument_id=None, objective_id=None, metadata_only=False, position=None,
+                          instrument_id=None, objective_id=None, detector_id=None, metadata_only=False, position=None,
                           plane_metadata=None):
     t, c, z, y, x = [source.get_shape()[source.dim_order.index(dim)] if dim in source.get_dim_order() else 1
                      for dim in 'tczyx']
@@ -388,6 +394,14 @@ def create_image_metadata(source, image_name, dim_order='tczyx', image_uuid=None
         channel.id = f'Channel:{index}:{channeli}'
     if instrument_id is not None:
         image.instrument_ref = InstrumentRef(id=instrument_id)
+    model_metadata = source.get_model_metadata()
+    if detector_id is not None:
+        binning = get_ome_binning((model_metadata.get('Instrument', {}).get('Detector') or {}).get('Binning'))
+        for channel in pixels.channels:
+            channel.detector_settings = DetectorSettings(id=detector_id, binning=binning)
+    environment = create_imaging_environment((model_metadata.get('Image') or {}).get('ImagingEnvironment'))
+    if environment is not None:
+        image.imaging_environment = environment
     if objective_id is not None:
         objective_settings = ObjectiveSettings(id=objective_id)
         info = source.get_acquisition_metadata()
@@ -477,3 +491,42 @@ def create_resolution_metadata(source):
     resolution_unit = 'CENTIMETER'
     resolution = [1e4 / pixel_size_um[dim] for dim in 'xy']
     return resolution, resolution_unit
+
+
+def create_detector(model_detector):
+    """The OME Detector of the model's detector (Model, SerialNumber, Manufacturer), or None if it has none."""
+    detector = Detector()
+    has_detector = False
+    for key, attribute in (('Model', 'model'), ('SerialNumber', 'serial_number'), ('Manufacturer', 'manufacturer')):
+        value = (model_detector or {}).get(key)
+        if value is not None:
+            setattr(detector, attribute, str(value))
+            has_detector = True
+    return detector if has_detector else None
+
+
+def get_ome_binning(binning):
+    """The OME Binning of a binning such as 4, '4x4' or '4 X 4' (the same in x and y), or None."""
+    if binning is None:
+        return None
+    match = re.fullmatch(r'\s*(\d+)\s*(?:[xX]\s*(\d+))?\s*', str(binning))
+    if not match or match.group(2) not in (None, match.group(1)):
+        return Binning.OTHER
+    value = f'{match.group(1)}x{match.group(1)}'
+    return Binning(value) if value in {member.value for member in Binning} else Binning.OTHER
+
+
+def create_imaging_environment(model_environment):
+    """The OME ImagingEnvironment of the model's one (Temperature, TemperatureUnit, AirPressure, Humidity,
+    CO2Percent, the last two as fractions), or None if it has none."""
+    environment = ImagingEnvironment()
+    has_environment = False
+    for key, attribute in (('Temperature', 'temperature'), ('AirPressure', 'air_pressure'),
+                           ('Humidity', 'humidity'), ('CO2Percent', 'co2_percent')):
+        value = (model_environment or {}).get(key)
+        if value is not None:
+            setattr(environment, attribute, value)
+            has_environment = True
+    if environment.temperature is not None and (model_environment or {}).get('TemperatureUnit'):
+        environment.temperature_unit = (model_environment or {})['TemperatureUnit']
+    return environment if has_environment else None

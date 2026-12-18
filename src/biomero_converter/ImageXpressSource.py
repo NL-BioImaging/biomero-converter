@@ -291,10 +291,18 @@ class ImageXpressSource(ImageSource):
             objective['NominalMagnification'] = protocol_objective.get('magnification')
             objective['LensNA'] = protocol_objective.get('numericalAperture')
         instrument = {'Objective': {key: value for key, value in objective.items() if value is not None}}
+        detector = {}
         if self.protocol.get('cameraName'):
-            instrument['Detector'] = {'Model': self.protocol['cameraName']}
+            detector['Model'] = self.protocol['cameraName']
+        if self.protocol.get('cameraBinningCount'):
+            detector['Binning'] = f"{self.protocol['cameraBinningCount']}x{self.protocol['cameraBinningCount']}"
+        if detector:
+            instrument['Detector'] = detector
 
         self.acquisition_metadata = {'manufacturer': 'Molecular Devices'}
+        serial_number = (self.protocol.get('labwareDefinition') or {}).get('instrumentSerialNumber')
+        if serial_number:
+            self.acquisition_metadata['serial_number'] = serial_number
         if any(key.startswith('HCS.ai') for tags in self.image_tags.values() for key in tags.get('PlaneInfo', {})):
             self.acquisition_metadata['model'] = 'ImageXpress HCS.ai'
         elif (application.get('Name') or '').startswith('IN Cell Analyzer'):
@@ -329,7 +337,7 @@ class ImageXpressSource(ImageSource):
             imaging_environment['Temperature'] = self.environment['Temperature (C)']['mean']
             imaging_environment['TemperatureUnit'] = '°C'
         if 'CO2 (%)' in self.environment:
-            imaging_environment['CO2Percent'] = self.environment['CO2 (%)']['mean']
+            imaging_environment['CO2Percent'] = round(self.environment['CO2 (%)']['mean'] / 100, 6)    # a fraction
         if imaging_environment:
             image['ImagingEnvironment'] = imaging_environment
         self.source_metadata = {**self.acquisition_metadata, 'Image': image}
