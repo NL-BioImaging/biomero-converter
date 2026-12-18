@@ -82,6 +82,26 @@ conversion thread and call the message handler directly.
 
 ## In progress
 
+### OMERO import check of ND2 / ImageXpress output (branch `feature/imagexpress-jdce-source`)
+
+Goal: confirm OMERO accepts the converted plates. Throwaway OMERO in `test/omero/docker-compose.yml` (adapted from
+`omero_annotate_ai/tests`; project `bc-omero`, server 6063/6064, web http://localhost:5080, root/omero).
+Plan: 1. start stack; 2. convert small ND2 + .jdce plate to OME-TIFF, `omero import`, read back (pixel size, wells,
+pixels); 3. OME-Zarr via omero-zarr-pixel-buffer (needs custom omero-server image, see NL-BIOMERO/server);
+4. turn into a `-m omero` pytest suite. Not started coding the suite yet.
+
+Findings so far (OMERO 5.6.18, 2026-12-17):
+- OME-TIFF (jdce 2x4 fields, ND2 JOBS 3 wells): plain `omero import` of the companion works, 0 errors.
+- OME-Zarr: direct `omero import` fails (old Bio-Formats jzarr, no zstd). Works through BIOMERO `register.py` + zarr pixel buffer.
+- Writer gap (all sources): OME-XML has no Detector/Light source/Filters/ImagingEnvironment; uncommitted jdce changes add
+  Detector, DetectorSettings binning, ImagingEnvironment, serial number (additive, changes default output; gate or keep: undecided).
+- Original metadata (Bio-Formats form = XMLAnnotation ns `openmicroscopy.org/OriginalMetadata`) is file-level; our vendor
+  key-values are a plain MapAnnotation and do not show as original metadata. ND2 kvp XML has no AnnotationRef so OMERO drops it.
+- Full NL-BIOMERO stack (private copy `~/Documents/tmp/nlb`, project `nlb`, web :14080): importer ran the converter image in
+  Podman for a `.mxprotocol` order and registered the Zarr plate (8 images, 2 wells). OMERO got only the `biomero.import`
+  provenance MapAnnotation: no instrument/objective/planes/environment, no vendor kvp (importer never reads METADATA.ome.xml for plates).
+- Not done: `-m omero` pytest suite; ND2 side (PR #51: objective model, planes, 488 nm on DAPI check).
+
 ### ImageXpress HCS.ai plates (`ImageXpressSource`, branch `feature/imagexpress-jdce-source`)
 
 Goal: convert Molecular Devices ImageXpress HCS.ai (MetaXpress Acquire) acquisitions to OME-Zarr / OME-TIFF plates.
