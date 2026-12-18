@@ -100,6 +100,7 @@ Findings so far (OMERO 5.6.18, 2026-12-17):
 - Full NL-BIOMERO stack (private copy `~/Documents/tmp/nlb`, project `nlb`, web :14080): importer ran the converter image in
   Podman for a `.mxprotocol` order and registered the Zarr plate (8 images, 2 wells). OMERO got only the `biomero.import`
   provenance MapAnnotation: no instrument/objective/planes/environment, no vendor kvp (importer never reads METADATA.ome.xml for plates).
+- Merge order: #52 (jdce) first, then rebase #51 (ND2) onto main. #52 also changes the shared writer; both share 3 commits.
 - Not done: `-m omero` pytest suite; ND2 side (PR #51: objective model, planes, 488 nm on DAPI check).
 
 ### ImageXpress HCS.ai plates (`ImageXpressSource`, branch `feature/imagexpress-jdce-source`)
